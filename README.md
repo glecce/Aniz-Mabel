@@ -10,11 +10,12 @@ O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reú
 | `site/assets/cores.css` | Cores compartilhadas por todo o site |
 | `site/writing/index.html` | Publicações escritas |
 | `site/music/index.html` | Projetos musicais |
-| `site/visual/index.html` | Página das fotos e janela de ampliação |
-| `site/visual/estilo.css` | Aparência da galeria e das outras páginas |
+| `site/visual/index.html`, `wall.css` e `wall.js` | Parede de quadros em Visual e visualizador de fotos e filmes |
+| `site/visual/parede.json` | Seleção e ordem dos quadros em Visual |
+| `site/visual/estilo.css` | Aparência da galeria no arquivo por país |
 | `site/visual/galeria.js` | Carregamento das fotos, dados técnicos e navegação entre imagens |
 | `site/visual/fotos.json` | Ordem, títulos, endereços, data, localização, câmera e exposição das fotos |
-| `site/visual/trabalhos.json` | Conteúdo de vídeos, colagens, pinturas e desenhos e da página Jobs |
+| `site/visual/trabalhos.json` | Arquivo de projetos antigos usado pelo mapa |
 | `site/map/content.json` | Links adicionais de artes visuais, escrita e música por país |
 | `site/assets/fotos/` | Miniaturas e versões ampliadas que o próprio site serve |
 | `site/_redirects` | Encaminha os endereços antigos para `/visual/` no Cloudflare Pages |
@@ -39,9 +40,31 @@ Nesse caso, abra a [prévia na porta 8787](http://127.0.0.1:8787/).
 npm run foto -- fotos/tejo.webp "Late afternoon on the Tagus" --ampliada fotos/tejo-grande.webp --cidade Lisbon --pais Portugal --data 2026-10-15
 ```
 
-No catálogo de trabalhos, use `title` e `src`. Também é possível informar `description`, `alt` para uma obra em imagem ou `poster` para um vídeo. No caso de vídeo, o endereço deve apontar para o arquivo reproduzível, como um MP4.
+## Escolher o que vai para a parede
 
-Para incluir uma obra em [Jobs](https://anizmabel.com/visual/jobs/), adicione um item à lista `"jobs"` de `site/visual/trabalhos.json`. Use o endereço HTTPS público do R2 em `src`. As entradas são exibidas na ordem do arquivo. Se o endereço for de um vídeo, acrescente `"type": "video"`.
+O catálogo de fotos continua inteiro no site. Só as obras listadas em
+[`site/visual/parede.json`](site/visual/parede.json) aparecem em Visual, na ordem do arquivo.
+Pode editar essa lista no GitHub/VS Code ou usar:
+
+```sh
+npm run parede -- lista
+npm run parede -- foto DSC04398 --moldura walnut
+npm run parede -- filme filme-do-tejo "A film by the Tagus" --video videos/tejo.mp4 --capa videos/tejo.webp
+npm run parede -- tirar DSC07284
+npm run check
+```
+
+O ID da foto deve existir no catálogo.
+Os comandos adicionam a obra no início da lista. Tirar um quadro não apaga o arquivo
+nem remove a foto do catálogo por país. Para uma foto nova, cadastre-a com
+`npm run foto` e depois adicione seu ID à parede. A capa do vídeo é obrigatória,
+pois é o que aparece no quadro até o visitante clicar. Use chaves do R2 ou
+endereços HTTPS públicos e permanentes. Para filmes com falas, é possível adicionar
+`captions` (arquivo WebVTT na mesma origem ou com CORS), `captionLabel` e
+`captionLanguage`. Para capas verticais, inclua `width` e `height` do arquivo na lista.
+
+As páginas antigas de vídeos, colagens, pinturas e Jobs redirecionam para
+`/visual/`. A publicação continua pelo fluxo já existente do Cloudflare Pages.
 
 ## Arquivos por país
 

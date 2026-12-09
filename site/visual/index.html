@@ -3,44 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Photography by Aniz Mabel.">
-  <title>Aniz Mabel — photography</title>
-  <link rel="stylesheet" href="/visual/estilo.css?v=20261120-11">
-  <script type="module" src="/visual/galeria.js?v=20261120-11"></script>
+  <meta name="description" content="Aniz Mabel’s gallery wall of selected photographs and films.">
+  <title>Visual · Aniz Mabel</title>
   <link rel="canonical" href="https://anizmabel.com/visual/">
+  <link rel="stylesheet" href="/visual/wall.css?v=1">
+  <script type="module" src="/visual/wall.js?v=1"></script>
 </head>
 <body>
-  <header class="masthead gallery-masthead">
-    <a class="map-link" href="/map/" aria-label="Open world map" title="world map"><span class="globe-symbol" aria-hidden="true"></span></a>
-    <h1><a class="brand-name" href="/" aria-label="Aniz Mabel — home">Aniz Mabel</a></h1>
-    <nav aria-label="Portfolio">
-      <a href="/visual/" aria-current="page">Photos</a>
-      <a href="/visual/videos/">Videos</a>
-      <a href="/visual/collage/">Collage</a>
-      <a href="/visual/paint/">Painting</a>
-      <a href="/visual/jobs/">Jobs</a>
-    </nav>
+  <header class="room-header">
+    <a class="wordmark" href="/" aria-label="Aniz Mabel — home">Aniz Mabel</a>
+    <a class="map-link" href="/map/"><span class="globe" aria-hidden="true"></span> World map</a>
   </header>
   <main>
-    <div class="photo-wall" aria-label="Photo gallery"></div>
-    <p class="wall-status" role="status"></p>
-    <noscript><p class="wall-status">Enable JavaScript to view the photographs.</p></noscript>
-  </main>
-  <dialog class="photo-viewer" aria-label="Enlarged photograph">
-    <header class="viewer-bar">
-      <p class="viewer-counter" aria-live="polite"></p>
-      <form method="dialog"><button type="submit" class="viewer-close" autofocus>Close <span aria-hidden="true">×</span></button></form>
-    </header>
-    <div class="viewer-content">
-      <div class="viewer-frame">
-        <button type="button" class="viewer-nav viewer-prev" aria-label="Previous photo"><span class="back-icon" aria-hidden="true"></span></button>
-        <img class="viewer-image" alt="">
-        <button type="button" class="viewer-nav viewer-next" aria-label="Next photo">›</button>
+    <section class="room" aria-labelledby="wall-title">
+      <div class="plaque">
+        <p>ANIZ MABEL / VISUAL</p>
+        <h1>The wall</h1>
+        <p>Selected photographs &amp; films</p>
       </div>
-      <aside class="viewer-details" aria-label="Photo details">
-        <div class="photo-data-context" role="group" aria-label="Location and date"></div>
-        <dl class="photo-data photo-data-camera" aria-label="Camera and exposure"></dl>
-      </aside>
+      <ol class="wall" aria-label="Works on the wall"></ol>
+      <p class="wall-status" role="status">Loading the wall…</p>
+      <noscript><p class="wall-status">Enable JavaScript to view the gallery wall.</p></noscript>
+    </section>
+  </main>
+  <dialog class="viewer" aria-labelledby="work-title">
+    <div class="viewer-inner">
+      <div class="viewer-bar">
+        <span class="counter" aria-live="polite"></span>
+        <form method="dialog"><button class="close" autofocus>Close <span aria-hidden="true">×</span></button></form>
+      </div>
+      <div class="media"></div>
+      <p class="viewer-status" role="status" hidden></p>
+      <div class="viewer-info">
+        <div>
+          <h2 id="work-title"></h2>
+          <p class="work-detail"></p>
+          <p class="camera"></p>
+        </div>
+        <div class="viewer-nav">
+          <button type="button" class="prev" aria-label="Previous work">←</button>
+          <button type="button" class="next" aria-label="Next work">→</button>
+        </div>
+      </div>
     </div>
   </dialog>
 </body>
