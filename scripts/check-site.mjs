@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { catalogFile, checkAsset, checkCatalog, checkCategory, loadJSON, siteAddress, siteRoot } from './catalogo.mjs';
 import { getCountry, themes } from '../site/map/countries.js';
 
-const routes = ['', 'writing/', 'music/', 'photos/', 'videos/', 'map/'];
+const routes = ['', 'writing/', 'music/', 'photos/', 'videos/', 'ai/', 'about/', 'map/'];
 
 try {
   for (const route of routes) {
@@ -33,6 +33,16 @@ try {
       if (project.poster) checkAsset(project.poster);
     }
   }
+  const creations = loadJSON(new URL('ai/creations.json', siteRoot));
+  if (!Array.isArray(creations)) throw new Error('O catálogo de criações de IA precisa ser uma lista.');
+  for (const creation of creations) {
+    if (typeof creation.title !== 'string' || !creation.title.trim() || !['image', 'video'].includes(creation.type)) {
+      throw new Error('Criações de IA precisam de título e tipo image ou video.');
+    }
+    checkAsset(creation.src);
+    if (creation.poster) checkAsset(creation.poster);
+  }
+
   const countryContent = loadJSON(new URL('map/content.json', siteRoot));
   for (const section of themes.slice(1)) {
     if (!Array.isArray(countryContent[section])) throw new Error(`Faltam os conteúdos por país de ${section}.`);

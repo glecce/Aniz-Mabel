@@ -9,9 +9,8 @@ const arrowDirection = {
   ArrowDown: [0, -1],
 };
 
-function packMobilePhotos(positions, columns) {
+function packPhotos(positions, columns, gap) {
   const count = Math.min(columns, positions.length);
-  const gap = 14;
   const widths = Array(count).fill(0);
   const heights = widths.map((_, column) => (column % 3) * gap);
 
@@ -94,17 +93,16 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     }
     const compact = width < 600;
     const columns = Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
-    const largerMobilePhotos = compact && !isVideoGallery;
-    const compactWidth = largerMobilePhotos ? .60 : .46;
-    const heightShare = largerMobilePhotos ? .33 : compact ? .25 : .31;
-    const cellWidth = compact ? Math.max(126, width * compactWidth) : Math.max(170, width * .255);
+    const widthShare = isVideoGallery ? (compact ? .46 : .255) : (compact ? .60 : .30);
+    const heightShare = isVideoGallery ? (compact ? .25 : .31) : (compact ? .33 : .36);
+    const cellWidth = Math.max(compact ? 126 : 170, width * widthShare);
     const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
     const rows = Math.max(6, Math.ceil(photos.length / columns));
 
     photos.forEach((photo, index) => {
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
       const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
-      const scale = largerMobilePhotos ? Math.max(variedScale, .74) : variedScale;
+      const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
       const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
       const imageWidth = !isVideoGallery && ratio < 1
         ? Math.min(cellWidth * .92, baseWidth * 1.32)
@@ -121,8 +119,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
 
     const previousPeriodX = periodX;
     const previousPeriodY = periodY;
-    if (largerMobilePhotos) {
-      const bounds = packMobilePhotos(positions, columns);
+    if (!isVideoGallery) {
+      const bounds = packPhotos(positions, columns, compact ? 14 : 18);
       marginX = Math.max(...positions.map(position => position.width));
       marginY = Math.max(...positions.map(position => position.height));
       periodX = Math.max(bounds.width, width + marginX);

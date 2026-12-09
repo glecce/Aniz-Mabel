@@ -1,0 +1,12 @@
+.creations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 2rem;
+}
+.creations-grid:empty { display: none; }
+.creation { min-width: 0; }
+.creation :is(img, video) { display: block; width: 100%; }
+.creation video { background: #080808; }
+.creation h2 { margin: .55rem 0 0; font-size: 1rem; text-transform: none; }
+.creation p { margin: .25rem 0 0; font-size: .9rem; text-transform: none; }

@@ -1,6 +1,6 @@
 # Aniz Mabel
 
-O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://meucpfporextenso.substack.com/) e [Music](https://anizmabel.com/music/).
+O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://meucpfporextenso.substack.com/), [Music](https://anizmabel.com/music/) e [AI Creations](https://anizmabel.com/ai/).
 
 ## Onde editar
 
@@ -48,6 +48,10 @@ Explore o canvas arrastando, rolando ou usando as setas do teclado. Clique em um
 ## Publicar um vídeo
 
 Adicione uma entrada à lista `video` de `site/visual/trabalhos.json`, com `title` e `src` para o endereço do vídeo. Use `poster` para a capa, `description` para a descrição e `country` para incluir o vídeo também no arquivo por país.
+
+## Publicar uma criação de IA
+
+Adicione uma entrada a `site/ai/creations.json` com `title`, `type` (`image` ou `video`) e `src` (o endereço do arquivo). Use `alt` para descrever uma imagem, `poster` para a capa de um vídeo e `description` para a descrição da obra. Depois rode `npm run check`.
 
 ## Arquivos por país
 

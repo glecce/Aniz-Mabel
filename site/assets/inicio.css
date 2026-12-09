@@ -7,6 +7,34 @@ body { margin: 0; font-size: 1.125rem; }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .edition { width: min(94%, 1510px); margin-inline: auto; }
 .front .edition { padding-bottom: clamp(1rem, 4vw, 3.1rem); }
+.front .site-top .map-link {
+  grid-column: 1;
+  justify-self: start;
+}
+.about-link {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .2rem;
+  font-size: clamp(.6rem, 1.15vw, .85rem);
+  line-height: 1.15;
+  text-align: right;
+  text-transform: none;
+}
+.about-content { max-width: 46rem; }
+.about-content h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); }
+.about-content h2 { margin: 0 0 .45rem; font-size: 1.25rem; }
+.about-content section + section {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.about-content p { max-width: 60ch; margin: 0 0 .75rem; text-transform: none; }
+.about-content section a { text-decoration: underline; }
+
 .areas {
   display: grid;
   justify-items: center;
