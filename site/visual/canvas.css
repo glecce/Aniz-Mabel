@@ -30,8 +30,12 @@
   overflow: clip;
   cursor: grab;
   touch-action: none;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
 }
+.infinite-gallery * { touch-action: none; }
 .infinite-gallery[data-dragging],
 .infinite-gallery[data-dragging] .wall-photo { cursor: grabbing; }
 .infinite-gallery .wall-photo {

@@ -125,6 +125,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     if (!event.isPrimary || event.button !== 0) return;
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
     suppressClick = false;
+    // Keep events on the starting element so taps still activate the photo or link.
+    event.target.setPointerCapture(event.pointerId);
   });
   surface.addEventListener('pointermove', event => {
     if (pointer?.id !== event.pointerId) return;
@@ -134,7 +136,6 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     if (!pointer.dragging) {
       pointer.dragging = true;
       suppressClick = true;
-      surface.setPointerCapture(event.pointerId);
       surface.setAttribute('data-dragging', '');
     }
     move(dx, dy);
@@ -149,11 +150,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
   surface.addEventListener('pointerup', endDrag);
   surface.addEventListener('pointercancel', endDrag);
   surface.addEventListener('lostpointercapture', endDrag);
-  surface.addEventListener('pointerleave', event => {
-    if (!pointer?.dragging) endDrag(event);
-  });
   surface.addEventListener('click', event => {
-    if (!suppressClick || !event.detail) return;
+    if (!suppressClick || (!event.detail && !event.pointerType)) return;
     suppressClick = false;
     event.preventDefault();
     event.stopPropagation();
@@ -166,7 +164,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     move(direction[0] * width * .18, direction[1] * height * .18);
   });
 
-  tiles.forEach((tile, index) => tile.addEventListener('focusin', () => {
+  tiles.forEach((tile, index) => tile.addEventListener('focusin', event => {
+    if (pointer || !event.target.matches(':focus-visible')) return;
     const position = positions[index];
     const { left, top } = position;
     if (left >= 0 && top >= 0 && left + position.width <= width && top + position.height <= height) return;

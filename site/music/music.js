@@ -1,4 +1,4 @@
-import { mountCanvas } from '../visual/canvas.js?v=20261209-21';
+import { mountCanvas } from '../visual/canvas.js?v=20261209-28';
 
 const gallery = document.querySelector('.music-gallery');
 const artists = Array.from(gallery.children, () => ({}));
