@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>country — Aniz Mabel</title>
-  <link rel="stylesheet" href="/visual/estilo.css?v=20261209-27">
+  <link rel="stylesheet" href="/visual/estilo.css?v=20261209-30">
   <link rel="stylesheet" href="/map/map.css?v=20261209-19">
-  <script type="module" src="/map/country.js?v=20261209-29"></script>
+  <script type="module" src="/map/country.js?v=20261209-30"></script>
 </head>
 <body>
   <header class="site-top">
@@ -38,18 +38,14 @@
     <div class="country-content"></div>
     <p class="country-status" role="status"></p>
   </main>
-  <dialog class="photo-viewer" aria-label="Enlarged photograph">
-    <header class="viewer-bar">
-      <p class="viewer-counter" aria-live="polite"></p>
-      <form method="dialog"><button type="submit" class="viewer-close" autofocus>Close <span aria-hidden="true">×</span></button></form>
-    </header>
+  <dialog class="photo-viewer still-viewer" aria-label="Enlarged photograph">
+    <form method="dialog" class="still-viewer-close">
+      <button type="submit" class="viewer-close" aria-label="Close photograph" autofocus>×</button>
+    </form>
     <div class="viewer-content">
-      <div class="viewer-frame">
-        <button type="button" class="viewer-nav viewer-prev" aria-label="Previous photo"><span class="back-icon" aria-hidden="true"></span></button>
-        <img class="viewer-image" alt="">
-        <button type="button" class="viewer-nav viewer-next" aria-label="Next photo">›</button>
-      </div>
+      <img class="viewer-image" alt="">
       <aside class="viewer-details" aria-label="Photo details">
+        <p class="still-viewer-title"></p>
         <div class="photo-data-context" role="group" aria-label="Location and date"></div>
         <dl class="photo-data photo-data-camera" aria-label="Camera and exposure"></dl>
       </aside>

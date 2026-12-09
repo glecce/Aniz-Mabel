@@ -57,7 +57,7 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
       offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : 0;
       positions[0] = {
         x: (width - tileWidth) / 2,
-        y: (height - tileHeight) / 2,
+        y: Math.max(0, (height - tileHeight) / 2),
         width: tileWidth,
         height: tileHeight,
       };
@@ -171,6 +171,16 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
   tiles.forEach((tile, index) => tile.addEventListener('focusin', event => {
     if (pointer || !event.target.matches(':focus-visible')) return;
     const position = positions[index];
+    if (centered) {
+      const viewport = surface.getBoundingClientRect();
+      const focused = event.target.getBoundingClientRect();
+      const left = focused.left - viewport.left;
+      const top = focused.top - viewport.top;
+      if (left < 0 || top < 0 || left + focused.width > width || top + focused.height > height) {
+        move((width - focused.width) / 2 - left, (height - focused.height) / 2 - top);
+      }
+      return;
+    }
     const { left, top } = position;
     if (left >= 0 && top >= 0 && left + position.width <= width && top + position.height <= height) return;
     move((width - position.width) / 2 - left, (height - position.height) / 2 - top);

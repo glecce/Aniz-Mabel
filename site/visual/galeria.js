@@ -5,7 +5,7 @@ import { mountCanvas } from './canvas.js?v=20261209-29';
 const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country-gallery]');
 const status = document.querySelector('.wall-status');
 const viewer = document.querySelector('.photo-viewer');
-const viewerContent = viewer.querySelector('.viewer-content');
+const photoTitle = viewer.querySelector('.still-viewer-title');
 const image = document.querySelector('.viewer-image');
 const video = document.querySelector('.viewer-video');
 const videoDescription = document.querySelector('.viewer-description');
@@ -96,8 +96,7 @@ function makeRow(label, value) {
   const name = document.createElement('dt');
   const content = document.createElement('dd');
   name.textContent = label;
-  content.textContent = value || 'Not recorded';
-  content.toggleAttribute('data-missing', !value);
+  content.textContent = value;
   row.append(name, content);
   return row;
 }
@@ -136,20 +135,21 @@ function showPhoto(index) {
     videoDescription.textContent = photo.description || '';
     videoDescription.hidden = !photo.description;
   } else {
-    viewerContent.scrollTop = 0;
+    photoTitle.textContent = photo.title;
     image.src = photo.src;
     image.alt = photo.alt || photo.title;
   }
-  counter.textContent = `${active + 1} / ${photos.length}`;
+  if (counter) counter.textContent = `${active + 1} / ${photos.length}`;
   const context = [photo.city, photoCountry(photo.country), isVideoGallery ? null : photoDate(photo.date)].filter(Boolean);
   contextData.replaceChildren(...context.map(value => {
     const item = document.createElement('span');
     item.append(value);
     return item;
   }));
-  cameraData?.replaceChildren(...cameraProperties.map(([label, key]) =>
-    makeRow(label, key === 'lens' ? focalLength(photo.lens) : photo[key]),
-  ));
+  cameraData?.replaceChildren(...cameraProperties.flatMap(([label, key]) => {
+    const value = key === 'lens' ? focalLength(photo.lens) : photo[key];
+    return value ? [makeRow(label, value)] : [];
+  }));
 
   if (image && photo.full && photo.full !== photo.src) {
     const full = new Image();
@@ -159,8 +159,8 @@ function showPhoto(index) {
   }
 }
 
-document.querySelector('.viewer-prev').addEventListener('click', () => showPhoto(active - 1));
-document.querySelector('.viewer-next').addEventListener('click', () => showPhoto(active + 1));
+document.querySelector('.viewer-prev')?.addEventListener('click', () => showPhoto(active - 1));
+document.querySelector('.viewer-next')?.addEventListener('click', () => showPhoto(active + 1));
 viewer.addEventListener('keydown', event => {
   if (event.target === video) return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

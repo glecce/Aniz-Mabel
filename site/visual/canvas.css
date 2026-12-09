@@ -93,11 +93,18 @@
 }
 .viewer-description { margin: 0; }
 
-.music-artist {
+.music-collection {
   position: absolute;
   top: 0;
   left: 0;
   width: min(94vw, 105svh, 770px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  padding-top: var(--site-top-height);
+}
+.music-artist {
   display: grid;
   justify-items: center;
   gap: clamp(.85rem, 3vh, 1.75rem);
@@ -141,8 +148,12 @@
 }
 .music-artist-profile img,
 .music-release img { pointer-events: none; }
+@media (max-width: 620px) {
+  .music-collection { grid-template-columns: minmax(0, 1fr); }
+}
 @media (scripting: none) {
-  .music-artist { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .music-gallery { overflow: auto; }
+  .music-collection { position: relative; margin-inline: auto; }
 }
 
 .music-preview-enable,

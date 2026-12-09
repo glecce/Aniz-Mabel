@@ -1,6 +1,6 @@
 # Aniz Mabel
 
-O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Archive](https://anizmabel.com/archive/), [Writing](https://meucpfporextenso.substack.com/) e [Music](https://anizmabel.com/music/).
+O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://meucpfporextenso.substack.com/) e [Music](https://anizmabel.com/music/).
 
 ## Onde editar
 
@@ -50,8 +50,6 @@ Explore o canvas arrastando, rolando ou usando as setas do teclado. Clique em um
 Adicione uma entrada à lista `video` de `site/visual/trabalhos.json`, com `title` e `src` para o endereço do vídeo. Use `poster` para a capa, `description` para a descrição e `country` para incluir o vídeo também no arquivo por país.
 
 ## Arquivos por país
-
-A página [Archive](https://anizmabel.com/archive/) reúne os países que têm fotos ou publicações no catálogo.
 
 O [mapa-múndi](https://anizmabel.com/map/) reúne visual, escrita e música por país. Uma foto com `"country": "Portugal"` em `site/visual/fotos.json` aparece na galeria e no [arquivo de Portugal](https://anizmabel.com/map/country/?country=PT). Para incluir um projeto de vídeo, colagem, pintura ou Jobs, adicione o campo `country` à sua entrada em `site/visual/trabalhos.json`.
 

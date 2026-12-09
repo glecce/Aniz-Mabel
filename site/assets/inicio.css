@@ -37,12 +37,3 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .section-content { padding-block: clamp(2.6rem, 9vw, 9rem); }
 .section-content h1 { margin: 0 0 .6rem; font: 600 clamp(3.5rem, 11vw, 10rem)/1 var(--display-font); }
 .section-content p { color: var(--muted); }
-
-.archive-entries {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: .75rem 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-.archive-entries a { border-bottom: 1px solid var(--line); }

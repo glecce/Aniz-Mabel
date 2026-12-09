@@ -1,8 +1,7 @@
-import { mountCanvas } from '../visual/canvas.js?v=20261209-29';
+import { mountCanvas } from '../visual/canvas.js?v=20261209-31';
 
 const gallery = document.querySelector('.music-gallery');
-const artists = Array.from(gallery.children, () => ({}));
-mountCanvas(gallery, artists, { centered: artists.length === 1 });
+mountCanvas(gallery, [{}], { centered: true });
 
 const enable = document.querySelector('.music-preview-enable');
 const status = document.querySelector('.music-preview-status');
@@ -35,7 +34,8 @@ async function playPreview(track) {
     await player.play();
     if (version !== request) return;
     track.setAttribute('data-preview-playing', '');
-    status.textContent = `Now playing: ${track.querySelector('.canvas-caption-title').textContent}`;
+    const title = track.dataset.previewTitle || track.querySelector('.canvas-caption-title').textContent;
+    status.textContent = `Now playing: ${title}`;
   } catch (error) {
     if (version !== request) return;
     stopPreview();
@@ -93,6 +93,20 @@ const services = {
     ['Amazon Music', 'https://music.amazon.in/albums/B0DFTY6HVR'],
     ['Deezer', 'https://www.deezer.com/track/2973836641'],
     ['TIDAL', 'https://tidal.com/browse/track/384562156'],
+  ],
+  lecce: [
+    ['Apple Music', 'https://music.apple.com/artist/lecce/1563538225'],
+  ],
+  canario: [],
+  golfinho: [
+    ['Apple Music', 'https://music.apple.com/album/golfinho-no-telhado/1565198580?i=1565198584'],
+  ],
+  ribs: [
+    ['Apple Music', 'https://music.apple.com/album/bom-dia-sr-ribs-feat-vilem/1578317075'],
+  ],
+  bugiganga: [
+    ['Apple Music', 'https://music.apple.com/album/bugiganga/1565198580'],
+    ['TIDAL', 'https://tidal.com/browse/album/182255195'],
   ],
 };
 
