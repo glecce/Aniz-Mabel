@@ -9,6 +9,32 @@ const arrowDirection = {
   ArrowDown: [0, -1],
 };
 
+function packMobilePhotos(positions, columns) {
+  const count = Math.min(columns, positions.length);
+  const gap = 14;
+  const widths = Array(count).fill(0);
+  const heights = widths.map((_, column) => (column % 3) * gap);
+
+  positions.forEach((position, index) => {
+    const column = index % count;
+    widths[column] = Math.max(widths[column], position.width);
+    position.y = heights[column];
+    heights[column] += position.height + gap;
+  });
+
+  let width = 0;
+  const starts = widths.map(columnWidth => {
+    const start = width;
+    width += columnWidth + gap;
+    return start;
+  });
+  positions.forEach((position, index) => {
+    const column = index % count;
+    position.x = starts[column] + (widths[column] - position.width) / 2;
+  });
+  return { width, height: Math.max(...heights) };
+}
+
 export function mountCanvas(surface, photos, { centered = false } = {}) {
   const tiles = Array.from(surface.children);
   const isVideoGallery = surface.hasAttribute('data-video-gallery');
@@ -20,7 +46,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
   let height = 0;
   let periodX = 0;
   let periodY = 0;
-  let margin = 0;
+  let marginX = 0;
+  let marginY = 0;
   let pending = 0;
   let pointer = null;
   let suppressClick = false;
@@ -28,8 +55,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
   function paint() {
     pending = 0;
     for (const [index, position] of positions.entries()) {
-      const horizontalMargin = centered ? position.width : margin;
-      const verticalMargin = centered ? position.height : margin;
+      const horizontalMargin = centered ? position.width : marginX;
+      const verticalMargin = centered ? position.height : marginY;
       position.left = wrap(position.x + offsetX + horizontalMargin, periodX) - horizontalMargin;
       position.top = wrap(position.y + offsetY + verticalMargin, periodY) - verticalMargin;
       tiles[index].style.transform = `translate(${position.left}px, ${position.top}px)`;
@@ -88,33 +115,44 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
       positions[index] = { width: imageWidth, imageHeight };
     });
 
-    const rowHeights = Array(rows).fill(photoAreaHeight);
     positions.forEach((position, index) => {
-      const row = Math.floor(index / columns);
       position.height = Math.max(position.imageHeight, tiles[index].offsetHeight);
-      rowHeights[row] = Math.max(rowHeights[row], position.height + (compact ? 22 : 28));
     });
-    let totalHeight = 0;
-    const rowTops = rowHeights.map(rowHeight => {
-      const top = totalHeight;
-      totalHeight += rowHeight;
-      return top;
-    });
-    margin = Math.max(cellWidth, ...rowHeights);
+
     const previousPeriodX = periodX;
     const previousPeriodY = periodY;
-    periodX = Math.max(columns * cellWidth, width + margin * 2);
-    periodY = Math.max(totalHeight, height + margin * 2);
+    if (largerMobilePhotos) {
+      const bounds = packMobilePhotos(positions, columns);
+      marginX = Math.max(...positions.map(position => position.width));
+      marginY = Math.max(...positions.map(position => position.height));
+      periodX = Math.max(bounds.width, width + marginX);
+      periodY = Math.max(bounds.height, height + marginY);
+    } else {
+      const rowHeights = Array(rows).fill(photoAreaHeight);
+      positions.forEach((position, index) => {
+        const row = Math.floor(index / columns);
+        rowHeights[row] = Math.max(rowHeights[row], position.height + (compact ? 22 : 28));
+      });
+      let totalHeight = 0;
+      const rowTops = rowHeights.map(rowHeight => {
+        const top = totalHeight;
+        totalHeight += rowHeight;
+        return top;
+      });
+      marginX = marginY = Math.max(cellWidth, ...rowHeights);
+      periodX = Math.max(columns * cellWidth, width + marginX * 2);
+      periodY = Math.max(totalHeight, height + marginY * 2);
+
+      const verticalOffsets = [.58, .08, .36, .86];
+      positions.forEach((position, index) => {
+        const col = index % columns;
+        const row = Math.floor(index / columns);
+        position.x = col * cellWidth + (cellWidth - position.width) * [.14, .6, .32, .82][(row + col) % 4];
+        position.y = rowTops[row] + (rowHeights[row] - position.height) * verticalOffsets[(row * 2 + col) % verticalOffsets.length];
+      });
+    }
     offsetX = previousPeriodX ? offsetX * periodX / previousPeriodX : width * .025;
     offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : -height * .08;
-
-    const verticalOffsets = [.58, .08, .36, .86];
-    positions.forEach((position, index) => {
-      const col = index % columns;
-      const row = Math.floor(index / columns);
-      position.x = col * cellWidth + (cellWidth - position.width) * [.14, .6, .32, .82][(row + col) % 4];
-      position.y = rowTops[row] + (rowHeights[row] - position.height) * verticalOffsets[(row * 2 + col) % verticalOffsets.length];
-    });
     if (pending) cancelAnimationFrame(pending);
     paint();
   }

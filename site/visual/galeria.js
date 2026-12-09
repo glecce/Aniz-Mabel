@@ -1,6 +1,6 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-import { mountCanvas } from './canvas.js?v=20261209-29';
+import { mountCanvas } from './canvas.js?v=20261209-32';
 
 const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country-gallery]');
 const status = document.querySelector('.wall-status');
