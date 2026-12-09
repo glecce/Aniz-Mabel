@@ -67,13 +67,17 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     }
     const compact = width < 600;
     const columns = Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
-    const cellWidth = compact ? Math.max(126, width * .46) : Math.max(170, width * .255);
-    const photoAreaHeight = Math.max(127, height * (compact ? .25 : .31), cellWidth * .66);
+    const largerMobilePhotos = compact && !isVideoGallery;
+    const compactWidth = largerMobilePhotos ? .60 : .46;
+    const heightShare = largerMobilePhotos ? .33 : compact ? .25 : .31;
+    const cellWidth = compact ? Math.max(126, width * compactWidth) : Math.max(170, width * .255);
+    const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
     const rows = Math.max(6, Math.ceil(photos.length / columns));
 
     photos.forEach((photo, index) => {
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
-      const scale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
+      const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
+      const scale = largerMobilePhotos ? Math.max(variedScale, .74) : variedScale;
       const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
       const imageWidth = !isVideoGallery && ratio < 1
         ? Math.min(cellWidth * .92, baseWidth * 1.32)
