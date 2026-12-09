@@ -1,4 +1,4 @@
-@import url("./cores.css?v=20261209-15");
+@import url("./cores.css?v=20261209-19");
 
 :root { line-height: 1.45; }
 
@@ -7,45 +7,33 @@ body { margin: 0; font-size: 1.125rem; }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .edition { width: min(94%, 1510px); margin-inline: auto; }
 .front .edition { padding-bottom: clamp(1rem, 4vw, 3.1rem); }
-.cover {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: clamp(50px, 8vh, 76px);
-  margin-bottom: clamp(.85rem, 3vw, 2rem);
-}
-.cover .map-link {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 0;
-  transform: translateY(-50%);
-}
-
 .areas {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: .45rem;
+  justify-items: center;
+  gap: .35rem;
+  margin: clamp(1.75rem, 8vh, 6rem) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.area {
+.areas a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(140px, 20vw, 260px);
-  padding: clamp(.85rem, 2vw, 2rem);
+  min-height: 44px;
+  padding: .3em .65em;
+  font: 500 clamp(1.45rem, 3.3vw, 2.85rem)/1.2 var(--display-font);
 }
-.area span { font: 600 clamp(1.7rem, 4vw, 4.5rem)/1 var(--display-font); }
-.area:is(:hover, :focus-visible) { background-color: transparent; }
+.areas a:is(:hover, :focus-visible) { background-color: transparent; }
 
-
-.section-header {
-  display: grid;
-  justify-items: center;
-  gap: .75rem;
-  padding: clamp(1rem, 2.8vh, 1.55rem) 0 .85rem;
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem 1rem;
+  padding-bottom: .85rem;
   border-bottom: 1px solid var(--line);
 }
-.section-header nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem 1rem; }
-.section-header nav a[aria-current=page] { background-color: var(--accent); }
+.section-nav a[aria-current=page] { background-color: var(--accent); }
 .section-content { padding-block: clamp(2.6rem, 9vw, 9rem); }
 .section-content h1 { margin: 0 0 .6rem; font: 600 clamp(3.5rem, 11vw, 10rem)/1 var(--display-font); }
 .section-content p { color: var(--muted); }
@@ -58,11 +46,3 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   list-style: none;
 }
 .archive-entries a { border-bottom: 1px solid var(--line); }
-@media (min-width: 681px) and (max-width: 960px) {
-  .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .area span { font-size: clamp(2.15rem, 5vw, 3.5rem); }
-}
-@media (max-width: 680px) {
-  .areas { grid-template-columns: 1fr; }
-  .area { min-height: 100px; }
-}
