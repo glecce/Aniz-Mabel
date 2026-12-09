@@ -1,0 +1,110 @@
+.visual-canvas {
+  --background: #080808;
+  --ink: #e2e0dc;
+  --muted: #aaa8a4;
+  --line: #202020;
+  --focus: #e2e0dc;
+  --accent: #262626;
+  --accent-soft: #111;
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--background);
+  height: 100svh;
+  min-height: 0;
+  font-family: var(--mono-font);
+  text-transform: none;
+  overflow: hidden;
+}
+:root:has(.visual-canvas) { background: #080808; }
+.canvas-header {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: clamp(50px, 8vh, 76px);
+  padding-inline: clamp(.75rem, 2.8vw, 3rem);
+  background: linear-gradient(180deg, #080808e8, #08080885 65%, transparent);
+  pointer-events: none;
+}
+.canvas-header a { pointer-events: auto; }
+.canvas-home {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 44px;
+  padding-inline: .25rem;
+  font-size: .75rem;
+}
+.canvas-home .back-icon { width: 16px; height: 16px; }
+.canvas-header .map-link { justify-self: end; border-color: transparent; }
+.canvas-header .map-link:hover { border-color: var(--line); }
+.canvas-header .globe-symbol { width: 20px; height: 20px; }
+.canvas-header .globe-symbol::before { inset-inline: 4px; }
+.visual-canvas main { position: relative; height: 100%; }
+.infinite-gallery {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.infinite-gallery[data-dragging],
+.infinite-gallery[data-dragging] .wall-photo { cursor: grabbing; }
+.infinite-gallery .wall-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  background: var(--background);
+  overflow: visible;
+  text-align: left;
+  cursor: zoom-in;
+}
+.infinite-gallery .wall-photo img {
+  height: var(--canvas-image-height);
+  object-fit: contain;
+  pointer-events: none;
+}
+.canvas-caption {
+  display: grid;
+  gap: .12rem;
+  padding-top: .35rem;
+  color: var(--muted);
+  font-size: clamp(.625rem, .7vw, .75rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.canvas-caption-title { color: var(--ink); }
+.canvas-status { position: absolute; inset: 42% 1rem auto; text-align: center; pointer-events: none; }
+.visual-canvas .viewer-content { font-size: clamp(.75rem, 1.4vw, 1rem); }
+
+.canvas-video-placeholder {
+  display: block;
+  height: var(--canvas-image-height);
+  background: #151515;
+}
+[data-video-gallery] .wall-photo::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--canvas-image-height) / 2);
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-block: .45rem solid transparent;
+  border-left: .72rem solid var(--ink);
+  filter: drop-shadow(0 1px 3px #000);
+  transform: translate(-45%, -50%);
+  pointer-events: none;
+}
+.viewer-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.viewer-description { margin: 0; }

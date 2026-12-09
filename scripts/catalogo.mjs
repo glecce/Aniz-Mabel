@@ -1,4 +1,13 @@
 import { readFileSync, statSync } from 'node:fs';
+import { wallCategories } from '../site/visual/categorias.js';
+
+const categoryNames = wallCategories.map(([name]) => name);
+
+export function checkCategory(category, label) {
+  if (category !== undefined && !categoryNames.includes(category)) {
+    throw new Error(`${label}: use uma destas categorias: ${categoryNames.join(', ')}.`);
+  }
+}
 
 export const siteRoot = new URL('../site/', import.meta.url);
 export const catalogFile = new URL('visual/fotos.json', siteRoot);
@@ -72,6 +81,10 @@ export function checkCatalog(photos) {
         throw new Error(`${photo.id}: informe largura e altura positivas juntas.`);
       }
     }
+    if (photo.wall !== undefined && typeof photo.wall !== 'boolean') {
+      throw new Error(`${photo.id}: wall precisa ser true ou false.`);
+    }
+    checkCategory(photo.category, photo.id);
     checkAsset(photo.src);
     if (photo.full) checkAsset(photo.full);
   }

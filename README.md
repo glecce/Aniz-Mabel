@@ -1,6 +1,6 @@
 # Aniz Mabel
 
-O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Texto](https://anizmabel.com/writing/), [Visual](https://anizmabel.com/visual/) e [Música](https://anizmabel.com/music/).
+O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Archive](https://anizmabel.com/archive/), [Writing](https://meucpfporextenso.substack.com/) e [Music](https://anizmabel.com/music/).
 
 ## Onde editar
 
@@ -8,16 +8,16 @@ O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reú
 |---|---|
 | `site/index.html` e `site/assets/inicio.css` | Página inicial e estilo de Texto e Música |
 | `site/assets/cores.css` | Cores compartilhadas por todo o site |
-| `site/writing/index.html` | Publicações escritas |
+| `site/writing/index.html` | Link de Writing para o Substack na prévia local |
 | `site/music/index.html` | Projetos musicais |
-| `site/visual/index.html` | Página das fotos e janela de ampliação |
-| `site/visual/estilo.css` | Aparência da galeria e das outras páginas |
+| `site/photos/index.html` | Canvas de Photos e visualizador de fotos |
+| `site/visual/canvas.css` e `site/visual/canvas.js` | Aparência e movimentação do canvas |
 | `site/visual/galeria.js` | Carregamento das fotos, dados técnicos e navegação entre imagens |
 | `site/visual/fotos.json` | Ordem, títulos, endereços, data, localização, câmera e exposição das fotos |
-| `site/visual/trabalhos.json` | Conteúdo de vídeos, colagens, pinturas e desenhos e da página Jobs |
+| `site/visual/trabalhos.json` | Catálogo de projetos que podem aparecer nos arquivos por país |
 | `site/map/content.json` | Links adicionais de artes visuais, escrita e música por país |
 | `site/assets/fotos/` | Miniaturas e versões ampliadas que o próprio site serve |
-| `site/_redirects` | Encaminha os endereços antigos para `/visual/` no Cloudflare Pages |
+| `site/_redirects` | Encaminha os endereços antigos no Cloudflare Pages |
 
 ## Ver no computador
 
@@ -39,14 +39,22 @@ Nesse caso, abra a [prévia na porta 8787](http://127.0.0.1:8787/).
 npm run foto -- fotos/tejo.webp "Late afternoon on the Tagus" --ampliada fotos/tejo-grande.webp --cidade Lisbon --pais Portugal --data 2026-10-15
 ```
 
-No catálogo de trabalhos, use `title` e `src`. Também é possível informar `description`, `alt` para uma obra em imagem ou `poster` para um vídeo. No caso de vídeo, o endereço deve apontar para o arquivo reproduzível, como um MP4.
+## Escolher as fotos do canvas
 
-Para incluir uma obra em [Jobs](https://anizmabel.com/visual/jobs/), adicione um item à lista `"jobs"` de `site/visual/trabalhos.json`. Use o endereço HTTPS público do R2 em `src`. As entradas são exibidas na ordem do arquivo. Se o endereço for de um vídeo, acrescente `"type": "video"`.
+O canvas de Photos usa as fotos de `site/visual/fotos.json`. A ordem no arquivo determina a posição inicial e a sequência de visualização. Use `"wall": false` para ocultar uma foto do canvas mantendo-a no catálogo e no arquivo por país.
+
+Explore o canvas arrastando, rolando ou usando as setas do teclado. Clique em uma foto para ampliá-la.
+
+## Publicar um vídeo
+
+Adicione uma entrada à lista `video` de `site/visual/trabalhos.json`, com `title` e `src` para o endereço do vídeo. Use `poster` para a capa, `description` para a descrição e `country` para incluir o vídeo também no arquivo por país.
 
 ## Arquivos por país
 
+A página [Archive](https://anizmabel.com/archive/) reúne os países que têm fotos ou publicações no catálogo.
+
 O [mapa-múndi](https://anizmabel.com/map/) reúne visual, escrita e música por país. Uma foto com `"country": "Portugal"` em `site/visual/fotos.json` aparece na galeria e no [arquivo de Portugal](https://anizmabel.com/map/country/?country=PT). Para incluir um projeto de vídeo, colagem, pintura ou Jobs, adicione o campo `country` à sua entrada em `site/visual/trabalhos.json`.
 
-Para ligar uma publicação ao mapa, acrescente um item à lista `visual`, `writing` ou `music` de `site/map/content.json`. Informe `country`, `title` e `href`. Em `country`, use o nome em inglês ou o código de duas letras. Em `href`, use o endereço da publicação, como `/writing/` ou um link público HTTPS. O link de um tema pode ser compartilhado, como [escrita em Portugal](https://anizmabel.com/map/country/?country=PT&theme=writing).
+Para ligar uma publicação ao mapa, acrescente um item à lista `visual`, `writing` ou `music` de `site/map/content.json`. Informe `country`, `title` e `href`. Em `country`, use o nome em inglês ou o código de duas letras. Em `href`, use o endereço da publicação, como o link público HTTPS de um artigo no Substack. O link de um tema pode ser compartilhado, como [escrita em Portugal](https://anizmabel.com/map/country/?country=PT&theme=writing).
 
 Escreva os títulos, descrições e nomes de lugares em inglês para novas publicações.

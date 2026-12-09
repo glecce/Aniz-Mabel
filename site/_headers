@@ -2,7 +2,9 @@
   Cache-Control: private, no-cache
 /visual/galeria.js
   Cache-Control: private, no-cache
-/visual/projetos.js
+/visual/canvas.css
+  Cache-Control: private, no-cache
+/visual/canvas.js
   Cache-Control: private, no-cache
 /assets/cores.css
   Cache-Control: private, no-cache

@@ -1,13 +1,18 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-const wall = document.querySelector('.photo-wall');
+import { mountCanvas } from './canvas.js?v=20261209-16';
+
+const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country-gallery]');
 const status = document.querySelector('.wall-status');
 const viewer = document.querySelector('.photo-viewer');
 const image = document.querySelector('.viewer-image');
+const video = document.querySelector('.viewer-video');
+const videoDescription = document.querySelector('.viewer-description');
 const counter = document.querySelector('.viewer-counter');
 const contextData = document.querySelector('.photo-data-context');
 const cameraData = document.querySelector('.photo-data-camera');
 const isCountryGallery = wall.hasAttribute('data-country-gallery');
+const isVideoGallery = wall.hasAttribute('data-video-gallery');
 const englishMonth = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
 let photos = [];
 let active = -1;
@@ -21,21 +26,63 @@ const cameraProperties = [
   ['Aperture', 'aperture'],
 ];
 
+function focalLength(lens) {
+  const match = lens?.match(/(\d+(?:[.,]\d+)?)(?:(?:\s*mm)?\s*[-–—]\s*(\d+(?:[.,]\d+)?))?\s*mm\b/i);
+  if (!match) return '';
+  const [, start, end] = match;
+  return end ? `${start}-${end}mm` : `${start}mm`;
+}
+
+function makeCaption(photo, index) {
+  const caption = document.createElement('span');
+  caption.className = 'canvas-caption';
+  caption.id = `canvas-caption-${index}`;
+  const title = document.createElement('span');
+  title.className = 'canvas-caption-title';
+  title.textContent = photo.title;
+  caption.append(title);
+
+  const country = getCountry(photo.country)?.name || photo.country;
+  const place = [photo.city, country].filter(Boolean).join(', ');
+  const exposure = [photo.iso && `ISO ${photo.iso}`, photo.shutter, photo.aperture];
+  const rows = isVideoGallery ? [[place], [photo.description]] :
+    [[place, photoDate(photo.date)?.textContent], [photo.camera, focalLength(photo.lens)], exposure];
+  for (const values of rows) {
+    const text = values.filter(Boolean).join(' · ');
+    if (!text) continue;
+    const line = document.createElement('span');
+    line.textContent = text;
+    caption.append(line);
+  }
+  return caption;
+}
+
 function makeTile(photo, index) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'wall-photo';
-  button.setAttribute('aria-label', `Enlarge: ${photo.alt}`);
-  const thumbnail = document.createElement('img');
-  thumbnail.src = photo.src;
-  thumbnail.alt = '';
-  if (photo.width && photo.height) {
-    thumbnail.width = photo.width;
-    thumbnail.height = photo.height;
+  button.setAttribute('aria-label', `${isVideoGallery ? 'Play' : 'Enlarge'}: ${photo.alt || photo.title}`);
+  const preview = isVideoGallery ? photo.poster : photo.src;
+  const thumbnail = document.createElement(preview ? 'img' : 'span');
+  if (preview) {
+    thumbnail.src = preview;
+    thumbnail.draggable = false;
+    thumbnail.alt = '';
+    if (photo.width && photo.height) {
+      thumbnail.width = photo.width;
+      thumbnail.height = photo.height;
+    }
+    thumbnail.loading = index < 12 ? 'eager' : 'lazy';
+    thumbnail.decoding = 'async';
+  } else {
+    thumbnail.className = 'canvas-video-placeholder';
   }
-  thumbnail.loading = index < 12 ? 'eager' : 'lazy';
-  thumbnail.decoding = 'async';
   button.append(thumbnail);
+  if (!isCountryGallery) {
+    const caption = makeCaption(photo, index);
+    button.append(caption);
+    button.setAttribute('aria-describedby', caption.id);
+  }
   button.addEventListener('click', () => {
     showPhoto(index);
     viewer.showModal();
@@ -80,18 +127,29 @@ function showPhoto(index) {
   active = (index + photos.length) % photos.length;
   const photo = photos[active];
   const version = ++imageVersion;
-  image.src = photo.src;
-  image.alt = photo.alt;
+  if (isVideoGallery) {
+    video.src = photo.src;
+    video.setAttribute('aria-label', photo.title);
+    if (photo.poster) video.poster = photo.poster;
+    else video.removeAttribute('poster');
+    videoDescription.textContent = photo.description || '';
+    videoDescription.hidden = !photo.description;
+  } else {
+    image.src = photo.src;
+    image.alt = photo.alt || photo.title;
+  }
   counter.textContent = `${active + 1} / ${photos.length}`;
-  const context = [photo.city, photoCountry(photo.country), photoDate(photo.date)].filter(Boolean);
+  const context = [photo.city, photoCountry(photo.country), isVideoGallery ? null : photoDate(photo.date)].filter(Boolean);
   contextData.replaceChildren(...context.map(value => {
     const item = document.createElement('span');
     item.append(value);
     return item;
   }));
-  cameraData.replaceChildren(...cameraProperties.map(([label, key]) => makeRow(label, photo[key])));
+  cameraData?.replaceChildren(...cameraProperties.map(([label, key]) =>
+    makeRow(label, key === 'lens' ? focalLength(photo.lens) : photo[key]),
+  ));
 
-  if (photo.full && photo.full !== photo.src) {
+  if (image && photo.full && photo.full !== photo.src) {
     const full = new Image();
     full.onload = () => { if (version === imageVersion) image.src = photo.full; };
     full.src = photo.full;
@@ -101,13 +159,20 @@ function showPhoto(index) {
 document.querySelector('.viewer-prev').addEventListener('click', () => showPhoto(active - 1));
 document.querySelector('.viewer-next').addEventListener('click', () => showPhoto(active + 1));
 viewer.addEventListener('keydown', event => {
+  if (event.target === video) return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();
   showPhoto(active + (event.key === 'ArrowLeft' ? -1 : 1));
 });
 viewer.addEventListener('close', () => {
   ++imageVersion;
-  image.removeAttribute('src');
+  image?.removeAttribute('src');
+  if (video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    video.load();
+  }
 });
 
 export function renderGallery(items) {
@@ -115,12 +180,22 @@ export function renderGallery(items) {
   wall.replaceChildren(...photos.map(makeTile));
 }
 
+async function loadVideos() {
+  const response = await fetch('/visual/trabalhos.json');
+  if (!response.ok) throw new Error('Video catalog unavailable.');
+  const catalog = await response.json();
+  return catalog.video.filter(item => item.type !== 'image');
+}
+
 if (!isCountryGallery) {
+  const label = isVideoGallery ? 'Videos' : 'Photographs';
   try {
-    renderGallery(await loadPhotos());
-    if (!photos.length) status.textContent = 'Photographs coming soon.';
+    const items = isVideoGallery ? await loadVideos() : (await loadPhotos()).filter(photo => photo.wall !== false);
+    renderGallery(items);
+    if (items.length) mountCanvas(wall, items);
+    else status.textContent = `${label} coming soon.`;
   } catch (error) {
-    status.textContent = 'Could not load the gallery.';
+    status.textContent = `Could not load ${label.toLowerCase()}.`;
     console.error(error);
   }
 }

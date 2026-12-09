@@ -1,0 +1,154 @@
+function wrap(value, period) {
+  return ((value % period) + period) % period;
+}
+
+const arrowDirection = {
+  ArrowLeft: [1, 0],
+  ArrowRight: [-1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+};
+
+export function mountCanvas(surface, photos) {
+  const tiles = Array.from(surface.children);
+  const defaultRatio = surface.hasAttribute('data-video-gallery') ? 16 / 9 : 4 / 3;
+  const positions = [];
+  let offsetX = 0;
+  let offsetY = 0;
+  let width = 0;
+  let height = 0;
+  let periodX = 0;
+  let periodY = 0;
+  let margin = 0;
+  let pending = 0;
+  let pointer = null;
+  let suppressClick = false;
+
+  function paint() {
+    pending = 0;
+    for (const [index, position] of positions.entries()) {
+      position.left = wrap(position.x + offsetX + margin, periodX) - margin;
+      position.top = wrap(position.y + offsetY + margin, periodY) - margin;
+      tiles[index].style.transform = `translate(${position.left}px, ${position.top}px)`;
+    }
+  }
+
+  function move(dx, dy) {
+    offsetX = wrap(offsetX + dx, periodX);
+    offsetY = wrap(offsetY + dy, periodY);
+    if (!pending) pending = requestAnimationFrame(paint);
+  }
+
+  function layout() {
+    width = surface.clientWidth;
+    height = surface.clientHeight;
+    const compact = width < 600;
+    const cellWidth = compact ? Math.max(126, width * .46) : Math.max(170, width * .255);
+    const photoAreaHeight = Math.max(127, height * (compact ? .25 : .31), cellWidth * .66);
+    const columns = Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
+    const rows = Math.max(6, Math.ceil(photos.length / columns));
+
+    photos.forEach((photo, index) => {
+      const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
+      const scale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
+      const imageWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
+      const imageHeight = imageWidth / ratio;
+      tiles[index].style.width = `${imageWidth}px`;
+      tiles[index].style.setProperty('--canvas-image-height', `${imageHeight}px`);
+      positions[index] = { width: imageWidth, imageHeight };
+    });
+
+    const rowHeights = Array(rows).fill(photoAreaHeight);
+    positions.forEach((position, index) => {
+      const row = Math.floor(index / columns);
+      position.height = Math.max(position.imageHeight, tiles[index].offsetHeight);
+      rowHeights[row] = Math.max(rowHeights[row], position.height + (compact ? 22 : 28));
+    });
+    let totalHeight = 0;
+    const rowTops = rowHeights.map(rowHeight => {
+      const top = totalHeight;
+      totalHeight += rowHeight;
+      return top;
+    });
+    margin = Math.max(cellWidth, ...rowHeights);
+    const previousPeriodX = periodX;
+    const previousPeriodY = periodY;
+    periodX = Math.max(columns * cellWidth, width + margin * 2);
+    periodY = Math.max(totalHeight, height + margin * 2);
+    offsetX = previousPeriodX ? offsetX * periodX / previousPeriodX : width * .025;
+    offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : -height * .08;
+
+    positions.forEach((position, index) => {
+      const col = index % columns;
+      const row = Math.floor(index / columns);
+      position.x = col * cellWidth + (cellWidth - position.width) * [.14, .6, .32, .82][(row + col) % 4];
+      position.y = rowTops[row] + (rowHeights[row] - position.height) * [.58, .08, .36, .86][(row * 2 + col) % 4];
+    });
+    if (pending) cancelAnimationFrame(pending);
+    paint();
+  }
+
+  surface.addEventListener('wheel', event => {
+    event.preventDefault();
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1;
+    move(-event.deltaX * multiplier, -event.deltaY * multiplier);
+  }, { passive: false });
+
+  surface.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+    suppressClick = false;
+  });
+  surface.addEventListener('pointermove', event => {
+    if (pointer?.id !== event.pointerId) return;
+    const dx = event.clientX - pointer.x;
+    const dy = event.clientY - pointer.y;
+    if (!pointer.dragging && Math.hypot(dx, dy) < 5) return;
+    if (!pointer.dragging) {
+      pointer.dragging = true;
+      suppressClick = true;
+      surface.setPointerCapture(event.pointerId);
+      surface.setAttribute('data-dragging', '');
+    }
+    move(dx, dy);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  });
+  function endDrag(event) {
+    if (pointer?.id !== event.pointerId) return;
+    pointer = null;
+    surface.removeAttribute('data-dragging');
+  }
+  surface.addEventListener('pointerup', endDrag);
+  surface.addEventListener('pointercancel', endDrag);
+  surface.addEventListener('lostpointercapture', endDrag);
+  surface.addEventListener('pointerleave', event => {
+    if (!pointer?.dragging) endDrag(event);
+  });
+  surface.addEventListener('click', event => {
+    if (!suppressClick || !event.detail) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  surface.addEventListener('keydown', event => {
+    const direction = arrowDirection[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    move(direction[0] * width * .18, direction[1] * height * .18);
+  });
+
+  tiles.forEach((tile, index) => tile.addEventListener('focus', () => {
+    const position = positions[index];
+    const { left, top } = position;
+    if (left >= 0 && top >= 0 && left + position.width <= width && top + position.height <= height) return;
+    move((width - position.width) / 2 - left, (height - position.height) / 2 - top);
+  }));
+
+  layout();
+  new ResizeObserver(() => {
+    if (width !== surface.clientWidth || height !== surface.clientHeight) layout();
+  }).observe(surface);
+  document.fonts?.ready.then(layout);
+}

@@ -6,7 +6,8 @@
     "src": "/assets/fotos/img-6228.webp",
     "full": "https://media.anizmabel.com/fotos/IMG_6228.JPG",
     "width": 760,
-    "height": 570
+    "height": 570,
+    "category": "wildlife"
   },
   {
     "id": "DSC07079",
@@ -23,7 +24,8 @@
     "aperture": "f/9",
     "country": "Portugal",
     "city": "Cascais",
-    "date": "2026-10-15"
+    "date": "2026-10-15",
+    "category": "landscape"
   },
   {
     "id": "DSC07284",
@@ -40,7 +42,8 @@
     "aperture": "f/4.5",
     "country": "Portugal",
     "city": "Lisbon",
-    "date": "2026-10-17"
+    "date": "2026-10-17",
+    "category": "street"
   },
   {
     "id": "Cebo_Egito_Small_Size",
@@ -57,7 +60,8 @@
     "aperture": "f/5.6",
     "country": "Egypt",
     "city": "Cairo",
-    "date": "2026-03-29"
+    "date": "2026-03-29",
+    "category": "street"
   },
   {
     "id": "DSC04398",
@@ -74,7 +78,8 @@
     "aperture": "f/5",
     "country": "Egypt",
     "city": "Cairo",
-    "date": "2026-03-30"
+    "date": "2026-03-30",
+    "category": "architecture"
   },
   {
     "id": "DSC05839",
@@ -91,7 +96,8 @@
     "aperture": "f/16",
     "country": "Malta",
     "city": "",
-    "date": "2026-05-17"
+    "date": "2026-05-17",
+    "category": "street"
   },
   {
     "id": "DSC00163-2",
@@ -108,7 +114,8 @@
     "aperture": "f/8",
     "country": "Spain",
     "city": "Barcelona",
-    "date": "2026-02-21"
+    "date": "2026-02-21",
+    "category": "portrait"
   },
   {
     "id": "Magnolia_Small_Size",
@@ -125,7 +132,8 @@
     "aperture": "f/5",
     "country": "Portugal",
     "city": "Lisbon",
-    "date": "2026-10-19"
+    "date": "2026-10-19",
+    "category": "landscape"
   },
   {
     "id": "DSC01868",
@@ -142,7 +150,8 @@
     "aperture": "f/20",
     "country": "Malta",
     "city": "",
-    "date": "2026-03-14"
+    "date": "2026-03-14",
+    "category": "wildlife"
   },
   {
     "id": "DSC00031",
@@ -159,7 +168,8 @@
     "aperture": "f/8",
     "country": "Spain",
     "city": "Barcelona",
-    "date": "2026-02-21"
+    "date": "2026-02-21",
+    "category": "architecture"
   },
   {
     "id": "Cezar_Small_Size",
@@ -176,7 +186,8 @@
     "aperture": "f/22",
     "country": "Italy",
     "city": "Rome",
-    "date": "2026-09-27"
+    "date": "2026-09-27",
+    "category": "architecture"
   },
   {
     "id": "DSC02965",
@@ -193,7 +204,8 @@
     "aperture": "f/5.6",
     "country": "Greece",
     "city": "Athens",
-    "date": "2026-03-27"
+    "date": "2026-03-27",
+    "category": "wildlife"
   },
   {
     "id": "DSC06606",
@@ -210,7 +222,8 @@
     "aperture": "f/5.6",
     "country": "Portugal",
     "city": "Lisbon",
-    "date": "2026-10-12"
+    "date": "2026-10-12",
+    "category": "landscape"
   },
   {
     "id": "DSC04948",
@@ -227,7 +240,8 @@
     "aperture": "f/8",
     "country": "Egypt",
     "city": "Cairo",
-    "date": "2026-03-31"
+    "date": "2026-03-31",
+    "category": "architecture"
   },
   {
     "id": "DSC07670-4",
@@ -244,7 +258,8 @@
     "aperture": "f/36",
     "country": "Italy",
     "city": "Manfredonia",
-    "date": "2026-07-17"
+    "date": "2026-07-17",
+    "category": "landscape"
   },
   {
     "id": "Cisne_Small_Size",
@@ -261,7 +276,8 @@
     "aperture": "f/5.6",
     "country": "Germany",
     "city": "Berlin",
-    "date": "2026-07-26"
+    "date": "2026-07-26",
+    "category": "wildlife"
   },
   {
     "id": "DSC07105",
@@ -278,7 +294,8 @@
     "aperture": "f/5.6",
     "country": "Portugal",
     "city": "Lisbon",
-    "date": "2026-10-15"
+    "date": "2026-10-15",
+    "category": "street"
   },
   {
     "id": "DSC03131",
@@ -295,7 +312,8 @@
     "aperture": "f/9",
     "country": "Greece",
     "city": "Athens",
-    "date": "2026-03-27"
+    "date": "2026-03-27",
+    "category": "street"
   },
   {
     "id": "DSC06920-3",
@@ -312,7 +330,8 @@
     "aperture": "f/5.6",
     "country": "Portugal",
     "city": "Lisbon",
-    "date": "2026-10-14"
+    "date": "2026-10-14",
+    "category": "landscape"
   },
   {
     "id": "DSC07187-2",
@@ -329,7 +348,8 @@
     "aperture": "f/11",
     "country": "Portugal",
     "city": "Porto",
-    "date": "2026-05-26"
+    "date": "2026-05-26",
+    "category": "landscape"
   },
   {
     "id": "DSC06197-2",
@@ -346,7 +366,8 @@
     "aperture": "f/5.6",
     "country": "Portugal",
     "city": "Lisbon",
-    "date": "2026-10-11"
+    "date": "2026-10-11",
+    "category": "street"
   },
   {
     "id": "DSC07517",
@@ -363,7 +384,8 @@
     "aperture": "f/25",
     "country": "Italy",
     "city": "Manfredonia",
-    "date": "2026-07-17"
+    "date": "2026-07-17",
+    "category": "architecture"
   },
   {
     "id": "DSC05827",
@@ -380,7 +402,8 @@
     "aperture": "f/16",
     "country": "Malta",
     "city": "",
-    "date": "2026-05-17"
+    "date": "2026-05-17",
+    "category": "street"
   },
   {
     "id": "DSC03143",
@@ -397,7 +420,8 @@
     "aperture": "f/9",
     "country": "Greece",
     "city": "Athens",
-    "date": "2026-03-27"
+    "date": "2026-03-27",
+    "category": "wildlife"
   },
   {
     "id": "DSC05836",
@@ -414,7 +438,8 @@
     "aperture": "f/16",
     "country": "Malta",
     "city": "",
-    "date": "2026-05-17"
+    "date": "2026-05-17",
+    "category": "street"
   },
   {
     "id": "DSC06825",
@@ -431,7 +456,8 @@
     "aperture": "f/36",
     "country": "Spain",
     "city": "Madrid",
-    "date": "2026-05-24"
+    "date": "2026-05-24",
+    "category": "wildlife"
   },
   {
     "id": "IMG_0079",
@@ -448,7 +474,8 @@
     "aperture": "f/1.6",
     "country": "Egypt",
     "city": "Al Ahram, Giza",
-    "date": "2026-04-04"
+    "date": "2026-04-04",
+    "category": "architecture"
   },
   {
     "id": "DSC07381-3",
@@ -465,7 +492,8 @@
     "aperture": "f/5.6",
     "country": "Italy",
     "city": "San Giovanni Rotondo",
-    "date": "2026-07-10"
+    "date": "2026-07-10",
+    "category": "architecture"
   },
   {
     "id": "DSC05832",
@@ -482,7 +510,8 @@
     "aperture": "f/16",
     "country": "Malta",
     "city": "",
-    "date": "2026-05-17"
+    "date": "2026-05-17",
+    "category": "street"
   },
   {
     "id": "IMG_1469",
@@ -499,7 +528,8 @@
     "aperture": "f/1.6",
     "country": "Malta",
     "city": "",
-    "date": "2026-05-20"
+    "date": "2026-05-20",
+    "category": "wildlife"
   },
   {
     "id": "DSC01925",
@@ -516,6 +546,7 @@
     "aperture": "f/5",
     "country": "Malta",
     "city": "",
-    "date": "2026-03-14"
+    "date": "2026-03-14",
+    "category": "wildlife"
   }
 ]

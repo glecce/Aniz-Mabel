@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { catalogFile, checkAsset, checkCatalog, loadJSON, siteAddress, siteRoot } from './catalogo.mjs';
+import { catalogFile, checkAsset, checkCatalog, checkCategory, loadJSON, siteAddress, siteRoot } from './catalogo.mjs';
 import { getCountry, themes } from '../site/map/countries.js';
 
-const routes = ['', 'writing/', 'music/', 'visual/', 'visual/videos/', 'visual/collage/', 'visual/paint/', 'visual/jobs/', 'map/'];
+const routes = ['', 'writing/', 'music/', 'photos/', 'videos/', 'archive/', 'map/'];
 
 try {
   for (const route of routes) {
@@ -25,6 +25,10 @@ try {
       if (project.type !== undefined && !['image', 'video'].includes(project.type)) {
         throw new Error(`Use type image ou video em ${section}.`);
       }
+      if (project.wall !== undefined && typeof project.wall !== 'boolean') {
+        throw new Error(`${project.title}: wall precisa ser true ou false.`);
+      }
+      checkCategory(project.category, project.title);
       checkAsset(project.src);
       if (project.poster) checkAsset(project.poster);
     }
