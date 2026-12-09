@@ -22,3 +22,10 @@
   Cache-Control: private, no-cache
 /map/legacy-country.js
   Cache-Control: private, no-cache
+
+/visual/wall.css
+  Cache-Control: private, no-cache
+/visual/wall.js
+  Cache-Control: private, no-cache
+/visual/parede.json
+  Cache-Control: private, no-cache
