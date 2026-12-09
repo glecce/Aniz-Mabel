@@ -11,7 +11,8 @@ const arrowDirection = {
 
 export function mountCanvas(surface, photos, { centered = false } = {}) {
   const tiles = Array.from(surface.children);
-  const defaultRatio = surface.hasAttribute('data-video-gallery') ? 16 / 9 : 4 / 3;
+  const isVideoGallery = surface.hasAttribute('data-video-gallery');
+  const defaultRatio = isVideoGallery ? 16 / 9 : 4 / 3;
   const positions = [];
   let offsetX = 0;
   let offsetY = 0;
@@ -73,7 +74,10 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     photos.forEach((photo, index) => {
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
       const scale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
-      const imageWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
+      const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
+      const imageWidth = !isVideoGallery && ratio < 1
+        ? Math.min(cellWidth * .92, baseWidth * 1.32)
+        : baseWidth;
       const imageHeight = imageWidth / ratio;
       tiles[index].style.width = `${imageWidth}px`;
       tiles[index].style.setProperty('--canvas-image-height', `${imageHeight}px`);

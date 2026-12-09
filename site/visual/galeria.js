@@ -1,10 +1,11 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-import { mountCanvas } from './canvas.js?v=20261209-16';
+import { mountCanvas } from './canvas.js?v=20261209-27';
 
 const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country-gallery]');
 const status = document.querySelector('.wall-status');
 const viewer = document.querySelector('.photo-viewer');
+const viewerContent = viewer.querySelector('.viewer-content');
 const image = document.querySelector('.viewer-image');
 const video = document.querySelector('.viewer-video');
 const videoDescription = document.querySelector('.viewer-description');
@@ -135,6 +136,7 @@ function showPhoto(index) {
     videoDescription.textContent = photo.description || '';
     videoDescription.hidden = !photo.description;
   } else {
+    viewerContent.scrollTop = 0;
     image.src = photo.src;
     image.alt = photo.alt || photo.title;
   }
@@ -151,6 +153,7 @@ function showPhoto(index) {
 
   if (image && photo.full && photo.full !== photo.src) {
     const full = new Image();
+    full.fetchPriority = 'high';
     full.onload = () => { if (version === imageVersion) image.src = photo.full; };
     full.src = photo.full;
   }
