@@ -34,7 +34,7 @@ function packTiles(positions, columns, gap) {
   return { width, height: Math.max(...heights) };
 }
 
-export function mountCanvas(surface, photos, { centered = false, labels = false, initialIndex = -1 } = {}) {
+export function mountCanvas(surface, photos, { centered = false, portfolio = false } = {}) {
   const tiles = Array.from(surface.children);
   const isVideoGallery = surface.hasAttribute('data-video-gallery');
   const defaultRatio = isVideoGallery ? 16 / 9 : 4 / 3;
@@ -92,7 +92,9 @@ export function mountCanvas(surface, photos, { centered = false, labels = false,
       return;
     }
     const compact = width < 600;
-    const columns = Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
+    const columns = portfolio
+      ? Math.min(photos.length, compact ? 2 : 3)
+      : Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
     const widthShare = isVideoGallery ? (compact ? .46 : .255) : (compact ? .60 : .30);
     const heightShare = isVideoGallery ? (compact ? .25 : .31) : (compact ? .33 : .36);
     const cellWidth = Math.max(compact ? 126 : 170, width * widthShare);
@@ -100,20 +102,13 @@ export function mountCanvas(surface, photos, { centered = false, labels = false,
     const rows = Math.max(6, Math.ceil(photos.length / columns));
 
     photos.forEach((photo, index) => {
-      if (labels) {
-        const labelWidth = Math.min(205, Math.max(142, width * .16));
-        tiles[index].style.width = `${labelWidth}px`;
-        positions[index] = { width: labelWidth, imageHeight: 0 };
-        return;
-      }
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
       const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
       const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
       const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
-      const imageWidth = !isVideoGallery && ratio < 1
-        ? Math.min(cellWidth * .92, baseWidth * 1.32)
-        : baseWidth;
-      const imageHeight = imageWidth / ratio;
+      const photoWidth = !isVideoGallery && ratio < 1 ? Math.min(cellWidth * .92, baseWidth * 1.32) : baseWidth;
+      const imageWidth = photo.textOnly ? Math.min(300, cellWidth) : photoWidth;
+      const imageHeight = photo.textOnly ? 0 : imageWidth / ratio;
       tiles[index].style.width = `${imageWidth}px`;
       tiles[index].style.setProperty('--canvas-image-height', `${imageHeight}px`);
       positions[index] = { width: imageWidth, imageHeight };
@@ -125,9 +120,15 @@ export function mountCanvas(surface, photos, { centered = false, labels = false,
 
     const previousPeriodX = periodX;
     const previousPeriodY = periodY;
+    let startX = width * .025;
+    let startY = -height * .08;
     if (!isVideoGallery) {
-      const gap = labels ? (compact ? 22 : 34) : (compact ? 14 : 18);
+      const gap = compact ? 14 : 18;
       const bounds = packTiles(positions, columns, gap);
+      if (portfolio) {
+        startX = Math.max(startX, (width - bounds.width + gap) / 2);
+        startY = Math.max(gap, (height - bounds.height + gap) / 2);
+      }
       marginX = Math.max(...positions.map(position => position.width));
       marginY = Math.max(...positions.map(position => position.height));
       periodX = Math.max(bounds.width, width + marginX);
@@ -156,9 +157,6 @@ export function mountCanvas(surface, photos, { centered = false, labels = false,
         position.y = rowTops[row] + (rowHeights[row] - position.height) * verticalOffsets[(row * 2 + col) % verticalOffsets.length];
       });
     }
-    const initial = positions[initialIndex];
-    const startX = initial ? (width - initial.width) / 2 - initial.x : width * .025;
-    const startY = initial ? (height - initial.height) / 2 - initial.y : -height * .08;
     offsetX = previousPeriodX ? offsetX * periodX / previousPeriodX : startX;
     offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : startY;
     if (pending) cancelAnimationFrame(pending);

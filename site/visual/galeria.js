@@ -1,6 +1,6 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-import { mountCanvas } from './canvas.js?v=20261209-33';
+import { mountCanvas } from './canvas.js?v=20261210-11';
 
 const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country-gallery]');
 const status = document.querySelector('.wall-status');
@@ -46,7 +46,7 @@ function makeCaption(photo, index) {
   caption.append(title);
 
   const country = getCountry(photo.country)?.name || photo.country;
-  const place = [photo.city, country].filter(Boolean).join(', ');
+  const place = [photo.city, isCountryGallery ? null : country].filter(Boolean).join(', ');
   const exposure = [photo.iso && `ISO ${photo.iso}`, photo.shutter, photo.aperture];
   const rows = isVideoGallery ? [[place], [photo.description]] :
     [[place, photoDate(photo.date)?.textContent], [photo.camera, focalLength(photo.lens)], exposure];
@@ -81,11 +81,9 @@ function makeTile(photo, index) {
     thumbnail.className = 'canvas-video-placeholder';
   }
   button.append(thumbnail);
-  if (!isCountryGallery) {
-    const caption = makeCaption(photo, index);
-    button.append(caption);
-    button.setAttribute('aria-describedby', caption.id);
-  }
+  const caption = makeCaption(photo, index);
+  button.append(caption);
+  button.setAttribute('aria-describedby', caption.id);
   button.addEventListener('click', () => {
     resetTrackpad();
     showPhoto(index);

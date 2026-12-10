@@ -11,9 +11,12 @@ export async function loadArchive(includeVisual = true) {
   ]);
   if (!includeVisual) return catalog;
 
-  const visualProjects = Object.values(projects).flat()
-    .filter(project => project.country)
-    .map(({ country, title, src }) => ({ country, title, href: src }));
+  const visualProjects = Object.entries(projects).flatMap(([section, entries]) =>
+    entries.filter(project => project.country).map(({ country, title, src, type, poster }) => {
+      const isVideo = (type ?? (section === 'video' ? 'video' : 'image')) === 'video';
+      return { country, title, href: src, preview: isVideo ? poster : src };
+    }),
+  );
 
   return { ...catalog, visual: [...catalog.visual, ...visualProjects] };
 }

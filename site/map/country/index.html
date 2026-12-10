@@ -3,20 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Countries — Aniz Mabel</title>
+  <title>Country portfolio — Aniz Mabel</title>
   <link rel="canonical" href="https://anizmabel.com/map/country/">
   <link rel="stylesheet" href="/visual/estilo.css?v=20261210-7">
   <link rel="stylesheet" href="/visual/canvas.css?v=20261210-9">
-  <link rel="stylesheet" href="/map/map.css?v=20261210-8">
-  <script type="module" src="/map/country-canvas.js?v=20261210-7"></script>
+  <link rel="stylesheet" href="/map/map.css?v=20261210-11">
+  <script type="module" src="/map/country.js?v=20261210-11"></script>
 </head>
 <body class="country-canvas">
   <header class="site-top">
     <a class="site-back" href="/map/" aria-label="Back to world map"><span class="back-icon" aria-hidden="true"></span></a>
-    <h1 class="site-handle">@anizmabel</h1>
+    <p class="site-handle">@anizmabel</p>
   </header>
-  <main>
-    <div class="infinite-gallery country-labels" role="region" aria-label="Countries. Drag, scroll, or use the arrow keys to explore." tabindex="0"></div>
+  <main class="country-portfolio">
+    <h1 class="country-title">Country</h1>
+    <div class="country-surface">
+      <div class="infinite-gallery" data-country-gallery role="region" aria-label="Country portfolio. Drag, scroll, or use the arrow keys to explore." tabindex="0"></div>
+      <p class="country-status" role="status"></p>
+      <noscript><p class="country-status">Enable JavaScript to view the country portfolio.</p></noscript>
+    </div>
   </main>
+  <dialog class="photo-viewer still-viewer" aria-label="Enlarged photograph">
+    <form method="dialog" class="still-viewer-close">
+      <button type="submit" class="viewer-close" aria-label="Close photograph" autofocus>×</button>
+    </form>
+    <div class="viewer-content">
+      <img class="viewer-image" alt="" draggable="false">
+      <button type="button" class="viewer-nav viewer-prev" aria-label="Previous photo"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="viewer-nav viewer-next" aria-label="Next photo"><span aria-hidden="true">›</span></button>
+      <details class="still-viewer-info">
+        <summary aria-label="Photo details"><span class="viewer-info-icon" aria-hidden="true">i</span></summary>
+        <aside class="viewer-details" aria-label="Photo details">
+          <p class="still-viewer-title"></p>
+          <div class="photo-data-context" role="group" aria-label="Location and date"></div>
+          <dl class="photo-data photo-data-camera" aria-label="Camera and exposure"></dl>
+        </aside>
+      </details>
+    </div>
+  </dialog>
 </body>
 </html>
