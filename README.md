@@ -1,6 +1,6 @@
 # Aniz Mabel
 
-O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://meucpfporextenso.substack.com/), [Music](https://anizmabel.com/music/) e [AI Creations](https://anizmabel.com/ai/).
+O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://meucpfporextenso.substack.com/), [Music](https://anizmabel.com/music/) e [AI Creations](https://anizmabel.com/ai/), além da [loja](https://anizmabel.com/shop/).
 
 ## Onde editar
 
@@ -10,6 +10,7 @@ O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reú
 | `site/assets/cores.css` | Cores compartilhadas por todo o site |
 | `site/writing/index.html` | Link de Writing para o Substack na prévia local |
 | `site/music/index.html` | Projetos musicais |
+| `site/shop/index.html` | Página da loja |
 | `site/photos/index.html` | Canvas de Photos e visualizador de fotos |
 | `site/visual/canvas.css` e `site/visual/canvas.js` | Aparência e movimentação do canvas |
 | `site/visual/galeria.js` | Carregamento das fotos, dados técnicos e navegação entre imagens |

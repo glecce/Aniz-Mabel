@@ -38,10 +38,12 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .areas {
   display: grid;
   justify-items: center;
-  gap: .35rem;
+  --area-gap: .35rem;
+  gap: var(--area-gap);
   margin: clamp(1.75rem, 8vh, 6rem) 0 0;
   padding: 0;
   list-style: none;
+  font: 500 clamp(1.45rem, 3.3vw, 2.85rem)/1.2 var(--display-font);
 }
 .areas a {
   display: flex;
@@ -49,8 +51,8 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   justify-content: center;
   min-height: 44px;
   padding: .3em .65em;
-  font: 500 clamp(1.45rem, 3.3vw, 2.85rem)/1.2 var(--display-font);
 }
+.areas .area-shop { margin-block-start: calc(max(44px, 1.8em) + var(--area-gap)); }
 .areas a:is(:hover, :focus-visible) { background-color: transparent; }
 
 .section-nav {

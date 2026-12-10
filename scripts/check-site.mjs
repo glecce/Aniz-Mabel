@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { catalogFile, checkAsset, checkCatalog, checkCategory, loadJSON, siteAddress, siteRoot } from './catalogo.mjs';
 import { getCountry, themes } from '../site/map/countries.js';
 
-const routes = ['', 'writing/', 'music/', 'photos/', 'videos/', 'ai/', 'about/', 'map/', 'map/country/', 'map/country/archive/'];
+const routes = ['', 'writing/', 'music/', 'photos/', 'videos/', 'ai/', 'shop/', 'about/', 'map/', 'map/country/', 'map/country/archive/'];
 
 try {
   for (const route of routes) {
