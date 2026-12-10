@@ -106,6 +106,7 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   position: relative;
   display: block;
   overflow: hidden;
+  overscroll-behavior-x: none;
 }
 .still-viewer-close {
   position: absolute;

@@ -87,6 +87,7 @@ function makeTile(photo, index) {
     button.setAttribute('aria-describedby', caption.id);
   }
   button.addEventListener('click', () => {
+    resetTrackpad();
     showPhoto(index);
     viewer.showModal();
   });
@@ -196,6 +197,35 @@ image?.addEventListener('touchend', event => {
 }, { passive: true });
 
 image?.addEventListener('touchcancel', () => { swipeStart = null; });
+let lastHorizontalWheel = -Infinity;
+let wheelDistance = 0;
+let wheelNavigated = false;
+
+function resetTrackpad() {
+  lastHorizontalWheel = -Infinity;
+  wheelDistance = 0;
+  wheelNavigated = false;
+}
+
+viewer.addEventListener('wheel', event => {
+  if (!image || !viewer.open || event.ctrlKey) return;
+  const { deltaX, deltaY, timeStamp } = event;
+  if (Math.abs(deltaX) <= Math.abs(deltaY) * 1.15) return;
+
+  event.preventDefault();
+  // Ignore momentum until the trackpad has been quiet long enough for a new gesture.
+  if (timeStamp - lastHorizontalWheel > 140) resetTrackpad();
+  lastHorizontalWheel = timeStamp;
+  if (wheelNavigated) return;
+
+  const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewer.clientWidth : 1;
+  wheelDistance += deltaX * multiplier;
+  if (Math.abs(wheelDistance) >= 15) {
+    wheelNavigated = true;
+    showPhoto(active + (wheelDistance > 0 ? 1 : -1));
+  }
+}, { passive: false });
+
 document.querySelector('.viewer-prev')?.addEventListener('click', () => showPhoto(active - 1));
 document.querySelector('.viewer-next')?.addEventListener('click', () => showPhoto(active + 1));
 viewer.addEventListener('keydown', event => {
@@ -207,6 +237,7 @@ viewer.addEventListener('keydown', event => {
 viewer.addEventListener('close', () => {
   if (photoInfo) photoInfo.open = false;
   swipeStart = null;
+  resetTrackpad();
   ++imageVersion;
   image?.removeAttribute('src');
   if (video) {

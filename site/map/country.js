@@ -1,4 +1,4 @@
-import { renderGallery } from '../visual/galeria.js?v=20261210-1';
+import { renderGallery } from '../visual/galeria.js?v=20261210-5';
 import { loadArchive } from './archive.js?v=20261120-11';
 import { countries, countryAddress, countryFlag, getCountry, getTheme, loadPhotos, themes } from './countries.js?v=20261120-11';
 
