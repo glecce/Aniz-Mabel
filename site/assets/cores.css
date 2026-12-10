@@ -7,10 +7,8 @@
   --muted: #514c45;
   --line: #c8c1b5;
   --accent: #b9ddf3;
-  --accent-soft: #dfedf8;
   --focus: #215a7b;
   --text-font: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --display-font: var(--text-font);
   --site-top-height: clamp(50px, 8vh, 76px);
   font-family: var(--text-font);
   text-transform: lowercase;
@@ -18,7 +16,6 @@
   background: var(--background);
 }
 
-.brand-name { text-transform: none; }
 .site-top {
   box-sizing: border-box;
   display: grid;

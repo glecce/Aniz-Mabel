@@ -1,7 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
-import { wallCategories } from '../site/visual/categorias.js';
 
-const categoryNames = wallCategories.map(([name]) => name);
+const categoryNames = ['wildlife', 'street', 'architecture', 'portrait', 'landscape'];
 
 export function checkCategory(category, label) {
   if (category !== undefined && !categoryNames.includes(category)) {

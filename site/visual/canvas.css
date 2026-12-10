@@ -5,7 +5,6 @@
   --line: #202020;
   --focus: #e2e0dc;
   --accent: #262626;
-  --accent-soft: #111;
   color-scheme: dark;
   color: var(--ink);
   background: var(--background);
@@ -42,14 +41,25 @@
   top: 0;
   left: 0;
   display: block;
+  padding: 0;
+  border: 0;
   background: var(--background);
-  overflow: visible;
   text-align: left;
 }
-.infinite-gallery .wall-photo img {
+.wall-photo:focus-visible { outline-offset: -4px; z-index: 1; }
+.wall-photo img {
+  display: block;
+  width: 100%;
   height: var(--canvas-image-height);
   object-fit: contain;
   pointer-events: none;
+  transition: filter 240ms ease;
+}
+@media (hover: hover) {
+  .wall-photo:hover img { filter: brightness(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-photo img { transition: none; }
 }
 .canvas-caption {
   display: grid;

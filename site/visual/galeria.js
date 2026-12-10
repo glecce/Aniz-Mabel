@@ -2,7 +2,7 @@ import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/cou
 
 import { mountCanvas } from './canvas.js?v=20261210-11';
 
-const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country-gallery]');
+const wall = document.querySelector('.infinite-gallery');
 const status = document.querySelector('.wall-status');
 const viewer = document.querySelector('.photo-viewer');
 const photoTitle = viewer.querySelector('.still-viewer-title');

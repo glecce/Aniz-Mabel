@@ -1,52 +1,11 @@
-@import url("../assets/cores.css?v=20261209-19");
+@import url("../assets/cores.css?v=20261210-15");
 
-:root {
-  --gap: 3px;
-  --bar: 76px;
-}
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font-size: 1.125rem; line-height: 1.35; }
 button { font: inherit; color: inherit; text-transform: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
-.masthead {
-  min-height: var(--bar);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: .25rem clamp(.5rem, 2vw, 1rem);
-  padding: .5rem clamp(.75rem, 2vw, 2rem);
-  border-bottom: 1px solid var(--line);
-}
-.masthead h1 {
-  grid-column: 2;
-  margin: 0;
-  font: 400 clamp(1.375rem, 3.15vw, 2.375rem)/1.55 var(--display-font);
-  white-space: nowrap;
-}
-.masthead nav { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; min-width: 0; column-gap: clamp(.65rem, 1.35vw, 1.3rem); font-size: 1.075rem; }
-.masthead nav a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: .25rem; }
-.masthead nav a[aria-current] { color: var(--focus); }
-.masthead a:is(:hover, :focus-visible) { background-color: transparent; }
-
-.photo-wall {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: max(105px, calc((100svh - var(--bar) - 4 * var(--gap)) / 5));
-  gap: var(--gap);
-}
-.wall-photo {
-  position: relative;
-  border: 0;
-  padding: 0;
-  overflow: hidden;
-  background: var(--accent-soft);
-  cursor: pointer;
-}
-.wall-photo:focus-visible { outline-offset: -4px; z-index: 1; }
-.wall-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter 240ms ease; }
-@media (hover: hover) { .wall-photo:hover img { filter: brightness(1.12); } }
 .wall-status { margin: 1rem; color: var(--muted); }
 .wall-status:empty { display: none; }
 
@@ -222,24 +181,9 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-data dt { color: var(--muted); }
 .photo-data dd { margin: 0 0 0 .35rem; overflow-wrap: anywhere; }
 
-@media (min-width: 1480px) { .photo-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (max-width: 1100px) {
-  .masthead { grid-template-columns: auto 1fr; }
-  .masthead h1 { grid-column: 1; }
-  .photo-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (max-width: 760px) {
-  :root { --bar: 102px; }
-  .masthead { grid-template-columns: 1fr; justify-items: center; }
-  .masthead nav { justify-content: center; }
-  .photo-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max(105px, 23vw); }
   .viewer-nav { width: 37px; }
 }
-@media (max-width: 460px) {
-  .photo-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 36vw; }
-  .masthead nav { font-size: 1rem; column-gap: .75rem; }
-}
-@media (prefers-reduced-motion: reduce) { .wall-photo img { transition: none; } }
 
 @font-face {
   font-family: 'Twemoji Country Flags';
@@ -260,17 +204,3 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   gap: .38em;
 }
 .country-label, .country-title { text-transform: none; }
-.gallery-masthead .map-link {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-}
-
-@media (max-width: 1100px) {
-  .gallery-masthead { grid-template-columns: auto auto 1fr; }
-  .gallery-masthead h1 { grid-column: 2; }
-}
-@media (max-width: 760px) {
-  .gallery-masthead { grid-template-columns: 44px minmax(0, 1fr) 44px; }
-  .gallery-masthead nav { grid-column: 1 / -1; }
-}
