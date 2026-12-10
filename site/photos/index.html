@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Photographs by Aniz Mabel.">
   <title>Photos — Aniz Mabel</title>
-  <link rel="stylesheet" href="/visual/estilo.css?v=20261209-30">
-  <script type="module" src="/visual/galeria.js?v=20261209-33"></script>
+  <link rel="stylesheet" href="/visual/estilo.css?v=20261210-3">
+  <script type="module" src="/visual/galeria.js?v=20261210-1"></script>
   <link rel="canonical" href="https://anizmabel.com/photos/">
   <link rel="stylesheet" href="/visual/canvas.css?v=20261209-28">
 </head>
@@ -26,12 +26,17 @@
       <button type="submit" class="viewer-close" aria-label="Close photograph" autofocus>×</button>
     </form>
     <div class="viewer-content">
-      <img class="viewer-image" alt="">
-      <aside class="viewer-details" aria-label="Photo details">
-        <p class="still-viewer-title"></p>
-        <div class="photo-data-context" role="group" aria-label="Location and date"></div>
-        <dl class="photo-data photo-data-camera" aria-label="Camera and exposure"></dl>
-      </aside>
+      <img class="viewer-image" alt="" draggable="false">
+      <button type="button" class="viewer-nav viewer-prev" aria-label="Previous photo"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="viewer-nav viewer-next" aria-label="Next photo"><span aria-hidden="true">›</span></button>
+      <details class="still-viewer-info">
+        <summary aria-label="Photo details"><span class="viewer-info-icon" aria-hidden="true">i</span></summary>
+        <aside class="viewer-details" aria-label="Photo details">
+          <p class="still-viewer-title"></p>
+          <div class="photo-data-context" role="group" aria-label="Location and date"></div>
+          <dl class="photo-data photo-data-camera" aria-label="Camera and exposure"></dl>
+        </aside>
+      </details>
     </div>
   </dialog>
 </body>

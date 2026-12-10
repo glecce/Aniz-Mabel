@@ -6,6 +6,8 @@ const wall = document.querySelector('.infinite-gallery, .photo-wall[data-country
 const status = document.querySelector('.wall-status');
 const viewer = document.querySelector('.photo-viewer');
 const photoTitle = viewer.querySelector('.still-viewer-title');
+const photoInfo = viewer.querySelector('.still-viewer-info');
+const photoInfoToggle = photoInfo?.querySelector('summary');
 const image = document.querySelector('.viewer-image');
 const video = document.querySelector('.viewer-video');
 const videoDescription = document.querySelector('.viewer-description');
@@ -159,6 +161,41 @@ function showPhoto(index) {
   }
 }
 
+photoInfoToggle?.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') photoInfo.open = true;
+});
+photoInfo?.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !photoInfo.contains(document.activeElement)) {
+    photoInfo.open = false;
+  }
+});
+viewer.addEventListener('cancel', event => {
+  if (!photoInfo?.open) return;
+  event.preventDefault();
+  photoInfo.open = false;
+  photoInfoToggle.focus();
+});
+
+let swipeStart = null;
+image?.addEventListener('touchstart', event => {
+  swipeStart = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) <= 1.01
+    ? event.touches[0]
+    : null;
+}, { passive: true });
+
+image?.addEventListener('touchend', event => {
+  const start = swipeStart;
+  swipeStart = null;
+  const end = event.changedTouches[0];
+  if (!start || !end || end.identifier !== start.identifier || event.touches.length) return;
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    showPhoto(active + (dx < 0 ? 1 : -1));
+  }
+}, { passive: true });
+
+image?.addEventListener('touchcancel', () => { swipeStart = null; });
 document.querySelector('.viewer-prev')?.addEventListener('click', () => showPhoto(active - 1));
 document.querySelector('.viewer-next')?.addEventListener('click', () => showPhoto(active + 1));
 viewer.addEventListener('keydown', event => {
@@ -168,6 +205,8 @@ viewer.addEventListener('keydown', event => {
   showPhoto(active + (event.key === 'ArrowLeft' ? -1 : 1));
 });
 viewer.addEventListener('close', () => {
+  if (photoInfo) photoInfo.open = false;
+  swipeStart = null;
   ++imageVersion;
   image?.removeAttribute('src');
   if (video) {
