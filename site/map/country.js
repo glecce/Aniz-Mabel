@@ -1,5 +1,5 @@
 import { mountCanvas } from '../visual/canvas.js?v=20261210-11';
-import { renderGallery } from '../visual/galeria.js?v=20261210-11';
+import { renderGallery } from '../visual/galeria.js?v=20261210-13';
 import { loadArchive } from './archive.js?v=20261210-11';
 import { countryLabel, getCountry, getTheme, loadPhotos, themes } from './countries.js?v=20261210-11';
 

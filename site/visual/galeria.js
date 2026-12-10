@@ -20,6 +20,7 @@ const englishMonth = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'U
 let photos = [];
 let active = -1;
 let imageVersion = 0;
+let viewerOpener = null;
 
 const cameraProperties = [
   ['Camera', 'camera'],
@@ -85,6 +86,9 @@ function makeTile(photo, index) {
   button.append(caption);
   button.setAttribute('aria-describedby', caption.id);
   button.addEventListener('click', () => {
+    viewerOpener = button;
+    // Some browsers leave focus on the canvas when a button is clicked.
+    button.focus({ preventScroll: true });
     resetTrackpad();
     showPhoto(index);
     viewer.showModal();
@@ -233,6 +237,12 @@ viewer.addEventListener('keydown', event => {
   showPhoto(active + (event.key === 'ArrowLeft' ? -1 : 1));
 });
 viewer.addEventListener('close', () => {
+  if (viewer.open) return;
+  const opener = viewerOpener;
+  viewerOpener = null;
+  if (opener?.isConnected && document.activeElement !== opener) {
+    opener.focus({ preventScroll: true });
+  }
   if (photoInfo) photoInfo.open = false;
   swipeStart = null;
   resetTrackpad();

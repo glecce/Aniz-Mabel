@@ -139,6 +139,17 @@ function startGlobe() {
       if (country) location.assign(countryAddress(country));
     }
   });
+  canvas.parentElement.addEventListener('wheel', event => {
+    // Trackpad pinch gestures are reported as wheel events with Ctrl pressed.
+    if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
+    const size = diameter || canvas.clientWidth - 24;
+    if (size <= 0) return;
+
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? size : 1;
+    const degrees = 135 * unit / size;
+    rotate(-event.deltaX * degrees, event.deltaY * degrees);
+  }, { passive: false });
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
