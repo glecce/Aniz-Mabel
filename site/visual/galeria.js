@@ -140,6 +140,7 @@ function showPhoto(index) {
     videoDescription.textContent = photo.description || '';
     videoDescription.hidden = !photo.description;
   } else {
+    photoInfo.open = false;
     photoTitle.textContent = photo.title;
     image.src = photo.src;
     image.alt = photo.alt || photo.title;
@@ -164,14 +165,6 @@ function showPhoto(index) {
   }
 }
 
-photoInfoToggle?.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse') photoInfo.open = true;
-});
-photoInfo?.addEventListener('pointerleave', event => {
-  if (event.pointerType === 'mouse' && !photoInfo.contains(document.activeElement)) {
-    photoInfo.open = false;
-  }
-});
 viewer.addEventListener('cancel', event => {
   if (!photoInfo?.open) return;
   event.preventDefault();

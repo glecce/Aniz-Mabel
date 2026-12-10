@@ -176,6 +176,7 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
+.still-viewer-info:not([open]) .viewer-details { display: none; }
 .still-viewer-info .viewer-details {
   position: absolute;
   inset: auto 0 100%;
