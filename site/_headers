@@ -24,3 +24,5 @@
   Cache-Control: private, no-cache
 /map/legacy-country.js
   Cache-Control: private, no-cache
+/map/country-canvas.js
+  Cache-Control: private, no-cache

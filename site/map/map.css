@@ -95,3 +95,34 @@ body { margin: 0; }
   .country-photos .photo-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .country-title { flex-wrap: wrap; }
 }
+
+.country-canvas {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+.country-canvas main {
+  position: relative;
+  height: calc(100svh - var(--site-top-height));
+}
+.country-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: .3rem .5rem;
+  font-size: clamp(.85rem, 1.3vw, 1.08rem);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.country-tile .country-label { align-items: center; }
+.country-tile .flag-icon { font-size: 1.45em; }
+.country-tile[aria-current] { font-weight: 600; }
+.country-tile:is(:hover, :focus-visible) {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}

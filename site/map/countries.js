@@ -24,10 +24,14 @@ export function getTheme(value) {
   return themes.includes(value) ? value : 'all';
 }
 
-export function countryAddress(country, theme = 'all') {
+export function countryAddress(country) {
+  return '/map/country/?' + new URLSearchParams({ country: country.code });
+}
+
+export function countryArchiveAddress(country, theme = 'all') {
   const params = new URLSearchParams({ country: country.code });
   if (getTheme(theme) !== 'all') params.set('theme', theme);
-  return '/map/country/?' + params.toString();
+  return '/map/country/archive/?' + params.toString();
 }
 
 export function countryFlag(country) {

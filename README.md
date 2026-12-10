@@ -55,8 +55,8 @@ Adicione uma entrada a `site/ai/creations.json` com `title`, `type` (`image` ou 
 
 ## Arquivos por país
 
-O [mapa-múndi](https://anizmabel.com/map/) reúne visual, escrita e música por país. Uma foto com `"country": "Portugal"` em `site/visual/fotos.json` aparece na galeria e no [arquivo de Portugal](https://anizmabel.com/map/country/?country=PT). Para incluir um projeto de vídeo, colagem, pintura ou Jobs, adicione o campo `country` à sua entrada em `site/visual/trabalhos.json`.
+O [mapa-múndi](https://anizmabel.com/map/) abre um canvas de nomes e bandeiras. Clique num país para ver seu arquivo de visual, escrita e música. Uma foto com `"country": "Portugal"` em `site/visual/fotos.json` aparece na galeria e no [arquivo de Portugal](https://anizmabel.com/map/country/archive/?country=PT). Para incluir um projeto de vídeo, colagem, pintura ou Jobs, adicione o campo `country` à sua entrada em `site/visual/trabalhos.json`.
 
-Para ligar uma publicação ao mapa, acrescente um item à lista `visual`, `writing` ou `music` de `site/map/content.json`. Informe `country`, `title` e `href`. Em `country`, use o nome em inglês ou o código de duas letras. Em `href`, use o endereço da publicação, como o link público HTTPS de um artigo no Substack. O link de um tema pode ser compartilhado, como [escrita em Portugal](https://anizmabel.com/map/country/?country=PT&theme=writing).
+Para ligar uma publicação ao mapa, acrescente um item à lista `visual`, `writing` ou `music` de `site/map/content.json`. Informe `country`, `title` e `href`. Em `country`, use o nome em inglês ou o código de duas letras. Em `href`, use o endereço da publicação, como o link público HTTPS de um artigo no Substack. O link de um tema pode ser compartilhado, como [escrita em Portugal](https://anizmabel.com/map/country/archive/?country=PT&theme=writing).
 
 Escreva os títulos, descrições e nomes de lugares em inglês para novas publicações.

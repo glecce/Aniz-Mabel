@@ -28,7 +28,7 @@
   position: absolute;
   inset: 0;
   overflow: clip;
-  cursor: grab;
+  cursor: default;
   touch-action: none;
   overscroll-behavior: none;
   -webkit-touch-callout: none;
@@ -36,8 +36,7 @@
   user-select: none;
 }
 .infinite-gallery * { touch-action: none; }
-.infinite-gallery[data-dragging],
-.infinite-gallery[data-dragging] .wall-photo { cursor: grabbing; }
+.infinite-gallery :is(a[href], button:enabled) { cursor: pointer; }
 .infinite-gallery .wall-photo {
   position: absolute;
   top: 0;
@@ -46,7 +45,6 @@
   background: var(--background);
   overflow: visible;
   text-align: left;
-  cursor: zoom-in;
 }
 .infinite-gallery .wall-photo img {
   height: var(--canvas-image-height);

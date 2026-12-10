@@ -9,7 +9,7 @@ const arrowDirection = {
   ArrowDown: [0, -1],
 };
 
-function packPhotos(positions, columns, gap) {
+function packTiles(positions, columns, gap) {
   const count = Math.min(columns, positions.length);
   const widths = Array(count).fill(0);
   const heights = widths.map((_, column) => (column % 3) * gap);
@@ -34,7 +34,7 @@ function packPhotos(positions, columns, gap) {
   return { width, height: Math.max(...heights) };
 }
 
-export function mountCanvas(surface, photos, { centered = false } = {}) {
+export function mountCanvas(surface, photos, { centered = false, labels = false, initialIndex = -1 } = {}) {
   const tiles = Array.from(surface.children);
   const isVideoGallery = surface.hasAttribute('data-video-gallery');
   const defaultRatio = isVideoGallery ? 16 / 9 : 4 / 3;
@@ -100,6 +100,12 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     const rows = Math.max(6, Math.ceil(photos.length / columns));
 
     photos.forEach((photo, index) => {
+      if (labels) {
+        const labelWidth = Math.min(205, Math.max(142, width * .16));
+        tiles[index].style.width = `${labelWidth}px`;
+        positions[index] = { width: labelWidth, imageHeight: 0 };
+        return;
+      }
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
       const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
       const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
@@ -120,7 +126,8 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
     const previousPeriodX = periodX;
     const previousPeriodY = periodY;
     if (!isVideoGallery) {
-      const bounds = packPhotos(positions, columns, compact ? 14 : 18);
+      const gap = labels ? (compact ? 22 : 34) : (compact ? 14 : 18);
+      const bounds = packTiles(positions, columns, gap);
       marginX = Math.max(...positions.map(position => position.width));
       marginY = Math.max(...positions.map(position => position.height));
       periodX = Math.max(bounds.width, width + marginX);
@@ -149,8 +156,11 @@ export function mountCanvas(surface, photos, { centered = false } = {}) {
         position.y = rowTops[row] + (rowHeights[row] - position.height) * verticalOffsets[(row * 2 + col) % verticalOffsets.length];
       });
     }
-    offsetX = previousPeriodX ? offsetX * periodX / previousPeriodX : width * .025;
-    offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : -height * .08;
+    const initial = positions[initialIndex];
+    const startX = initial ? (width - initial.width) / 2 - initial.x : width * .025;
+    const startY = initial ? (height - initial.height) / 2 - initial.y : -height * .08;
+    offsetX = previousPeriodX ? offsetX * periodX / previousPeriodX : startX;
+    offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : startY;
     if (pending) cancelAnimationFrame(pending);
     paint();
   }

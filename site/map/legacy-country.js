@@ -1,5 +1,7 @@
-import { countryAddress, getCountry, getTheme } from './countries.js?v=20261120-11';
+import { countryAddress, countryArchiveAddress, getCountry, getTheme } from './countries.js?v=20261210-7';
 
 const params = new URLSearchParams(location.search);
 const country = getCountry(params.get('country') ?? params.get('pais'));
-location.replace(country ? countryAddress(country, getTheme(params.get('theme'))) : '/map/');
+const theme = getTheme(params.get('theme'));
+const address = theme === 'all' ? countryAddress : countryArchiveAddress;
+location.replace(country ? address(country, theme) : '/map/');

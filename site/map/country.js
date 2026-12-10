@@ -1,6 +1,6 @@
 import { renderGallery } from '../visual/galeria.js?v=20261210-5';
 import { loadArchive } from './archive.js?v=20261120-11';
-import { countries, countryAddress, countryFlag, getCountry, getTheme, loadPhotos, themes } from './countries.js?v=20261120-11';
+import { countries, countryAddress, countryArchiveAddress, countryFlag, getCountry, getTheme, loadPhotos, themes } from './countries.js?v=20261210-7';
 
 const params = new URLSearchParams(location.search);
 const country = getCountry(params.get('country'));
@@ -25,7 +25,7 @@ function renderFilters() {
 
   if (!country) return;
   for (const link of themeNav.querySelectorAll('a[data-theme]')) {
-    link.href = countryAddress(country, link.dataset.theme);
+    link.href = countryArchiveAddress(country, link.dataset.theme);
     if (link.dataset.theme === theme) link.setAttribute('aria-current', 'page');
   }
   themeNav.hidden = false;
@@ -86,6 +86,7 @@ async function renderArchive() {
 
 renderFilters();
 if (country) {
+  document.querySelector('.site-back').href = countryAddress(country);
   title.replaceChildren(countryFlag(country), country.name);
   document.title = country.name + ' — Aniz Mabel';
   await renderArchive();
