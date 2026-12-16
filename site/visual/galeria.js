@@ -25,9 +25,12 @@ let viewerOpener = null;
 const cameraProperties = [
   ['Camera', 'camera'],
   ['Lens', 'lens'],
+  ['Focal length', 'focalLength'],
   ['ISO', 'iso'],
   ['Shutter', 'shutter'],
   ['Aperture', 'aperture'],
+  ['Exposure compensation', 'exposureCompensation'],
+  ['Original file', 'originalFile'],
 ];
 
 function focalLength(lens) {
@@ -50,7 +53,7 @@ function makeCaption(photo, index) {
   const place = [photo.city, isCountryGallery ? null : country].filter(Boolean).join(', ');
   const exposure = [photo.iso && `ISO ${photo.iso}`, photo.shutter, photo.aperture];
   const rows = isVideoGallery ? [[place], [photo.description]] :
-    [[place, photoDate(photo.date)?.textContent], [photo.camera, focalLength(photo.lens)], exposure];
+    [[place, photoDate(photo.date)?.textContent], [photo.camera, photo.focalLength || focalLength(photo.lens)], exposure];
   for (const values of rows) {
     const text = values.filter(Boolean).join(' · ');
     if (!text) continue;
@@ -118,13 +121,14 @@ function photoCountry(value) {
   return link;
 }
 
-function photoDate(date) {
+function photoDate(date, captureTime) {
   if (!date) return null;
   const [year, , day] = date.split('-');
   const time = document.createElement('time');
-  time.dateTime = date;
+  time.dateTime = captureTime ? `${date}T${captureTime}` : date;
   time.lang = 'en';
   time.textContent = [day, englishMonth.format(new Date(date)), year].join('/');
+  if (captureTime) time.append(` · ${captureTime}`);
   return time;
 }
 
@@ -146,14 +150,14 @@ function showPhoto(index) {
     image.alt = photo.alt || photo.title;
   }
   if (counter) counter.textContent = `${active + 1} / ${photos.length}`;
-  const context = [photo.city, photoCountry(photo.country), isVideoGallery ? null : photoDate(photo.date)].filter(Boolean);
+  const context = [photo.city, photoCountry(photo.country), isVideoGallery ? null : photoDate(photo.date, photo.time)].filter(Boolean);
   contextData.replaceChildren(...context.map(value => {
     const item = document.createElement('span');
     item.append(value);
     return item;
   }));
   cameraData?.replaceChildren(...cameraProperties.flatMap(([label, key]) => {
-    const value = key === 'lens' ? focalLength(photo.lens) : photo[key];
+    const value = key === 'lens' && !photo.focalLength ? focalLength(photo.lens) : photo[key];
     return value ? [makeRow(label, value)] : [];
   }));
 

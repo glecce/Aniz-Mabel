@@ -65,8 +65,11 @@ export function checkCatalog(photos) {
     for (const key of ['alt', 'title']) {
       if (typeof photo[key] !== 'string' || !photo[key].trim()) throw new Error(`${photo.id}: preencha ${key}.`);
     }
-    for (const key of ['city', 'country', 'camera', 'lens', 'iso', 'shutter', 'aperture']) {
+    for (const key of ['city', 'country', 'camera', 'lens', 'focalLength', 'iso', 'shutter', 'aperture', 'exposureCompensation', 'originalFile']) {
       if (photo[key] !== undefined && typeof photo[key] !== 'string') throw new Error(`${photo.id}: ${key} precisa ser texto.`);
+    }
+    if (photo.time !== undefined && (!photo.date || typeof photo.time !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(photo.time))) {
+      throw new Error(`${photo.id}: informe a data e uma hora válida no formato HH:MM:SS.`);
     }
     if (photo.date !== undefined && photo.date !== '') {
       const validFormat = typeof photo.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(photo.date);
