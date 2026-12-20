@@ -65,7 +65,11 @@ export function checkCatalog(photos) {
     for (const key of ['alt', 'title']) {
       if (typeof photo[key] !== 'string' || !photo[key].trim()) throw new Error(`${photo.id}: preencha ${key}.`);
     }
-    for (const key of ['city', 'country', 'camera', 'lens', 'focalLength', 'iso', 'shutter', 'aperture', 'exposureCompensation', 'originalFile']) {
+    for (const key of [
+      'city', 'country', 'camera', 'cameraModel', 'lens', 'focalLength', 'iso', 'shutter', 'aperture',
+      'exposureCompensation', 'exposureProgram', 'meteringMode', 'originalFile',
+      'colorSpace', 'colorProfile', 'alphaChannel', 'redEye',
+    ]) {
       if (photo[key] !== undefined && typeof photo[key] !== 'string') throw new Error(`${photo.id}: ${key} precisa ser texto.`);
     }
     if (photo.time !== undefined && (!photo.date || typeof photo.time !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(photo.time))) {
