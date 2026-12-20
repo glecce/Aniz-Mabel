@@ -85,8 +85,11 @@ function makeTile(photo, index) {
   const caption = makeCaption(photo, index);
   button.append(caption);
   button.setAttribute('aria-describedby', caption.id);
-  button.addEventListener('click', () => {
-    viewerOpener = button;
+  const clearPointerReturn = () => button.removeAttribute('data-pointer-return');
+  button.addEventListener('blur', clearPointerReturn);
+  button.addEventListener('keydown', clearPointerReturn);
+  button.addEventListener('click', event => {
+    viewerOpener = { button, fromPointer: !isVideoGallery && event.detail > 0 };
     // Some browsers leave focus on the canvas when a button is clicked.
     button.focus({ preventScroll: true });
     resetTrackpad();
@@ -112,7 +115,6 @@ function photoCountry(value) {
   const label = countryLabel(country);
   if (isCountryGallery) return label;
   const link = document.createElement('a');
-  link.className = 'photo-country-link';
   link.href = countryAddress(country);
   link.append(label);
   return link;
@@ -233,12 +235,13 @@ viewer.addEventListener('close', () => {
   if (viewer.open) return;
   const opener = viewerOpener;
   viewerOpener = null;
-  if (opener?.isConnected && document.activeElement !== opener) {
-    opener.focus({ preventScroll: true });
+  if (opener?.button.isConnected) {
+    const { button, fromPointer } = opener;
+    button.toggleAttribute('data-pointer-return', fromPointer);
+    if (document.activeElement !== button) button.focus({ preventScroll: true });
   }
   if (photoInfo) photoInfo.open = false;
   swipeStart = null;
-  resetTrackpad();
   ++imageVersion;
   image?.removeAttribute('src');
   if (video) {

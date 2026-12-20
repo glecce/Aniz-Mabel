@@ -42,6 +42,7 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   grid-template-rows: minmax(170px, 1fr) auto;
   min-height: 0;
   overflow: auto;
+  font-size: clamp(.75rem, 1.4vw, 1rem);
 }
 .viewer-frame {
   display: grid;
@@ -52,7 +53,7 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   min-height: 0;
   padding: clamp(.45rem, 1.6vw, 1.3rem);
 }
-.viewer-image { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.viewer-image, .viewer-video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .viewer-nav { width: 44px; border-radius: 50%; font-size: 1.6rem; line-height: 1; }
 .viewer-details { padding: .8rem clamp(.75rem, 2vw, 1.6rem) 1rem; border-top: 1px solid var(--line); }
 .still-viewer[open] {

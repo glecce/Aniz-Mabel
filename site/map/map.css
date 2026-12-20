@@ -60,7 +60,6 @@ body { margin: 0; }
   pointer-events: none;
 }
 .country-status:empty { display: none; }
-.country-canvas .viewer-content { font-size: clamp(.75rem, 1.4vw, 1rem); }
 .country-work:not(:has(img)) .canvas-caption {
   min-height: 44px;
   padding: .65rem;

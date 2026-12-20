@@ -93,7 +93,7 @@ a:focus-visible {
   border: 1px solid var(--line);
   border-radius: 50%;
 }
-.map-link:is(:hover, :focus-visible) { background-color: transparent; }
+:is(.map-link, .site-back):is(:hover, :focus-visible) { background-color: transparent; }
 .globe-symbol {
   position: relative;
   width: 24px;

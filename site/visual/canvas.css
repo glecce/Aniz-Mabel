@@ -47,6 +47,7 @@
   text-align: left;
 }
 .wall-photo:focus-visible { outline-offset: -4px; z-index: 1; }
+.wall-photo[data-pointer-return]:focus-visible { outline: none; }
 .wall-photo img {
   display: block;
   width: 100%;
@@ -72,7 +73,6 @@
 }
 .canvas-caption-title { color: var(--ink); }
 .canvas-status { position: absolute; inset: 42% 1rem auto; text-align: center; pointer-events: none; }
-.visual-canvas .viewer-content { font-size: clamp(.75rem, 1.4vw, 1rem); }
 
 .canvas-video-placeholder {
   display: block;
@@ -91,13 +91,6 @@
   filter: drop-shadow(0 1px 3px #000);
   transform: translate(-45%, -50%);
   pointer-events: none;
-}
-.viewer-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
 }
 .viewer-description { margin: 0; }
 
@@ -124,6 +117,8 @@
   gap: .6rem;
   font-size: .95rem;
 }
+.music-artist-profile:is(:hover, :focus-visible) { background-color: transparent; }
+.music-artist-profile:focus-visible { outline: none; }
 .music-artist-profile img {
   display: block;
   width: clamp(72px, min(25vw, 19svh), 140px);
@@ -132,6 +127,7 @@
   object-fit: cover;
   border-radius: 50%;
 }
+.music-artist-profile:focus-visible img { outline: 2px solid var(--focus); outline-offset: 3px; }
 .music-releases {
   width: min(100%, 22rem);
   margin: 0;

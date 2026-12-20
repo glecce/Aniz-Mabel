@@ -99,7 +99,6 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     const heightShare = isVideoGallery ? (compact ? .25 : .31) : (compact ? .33 : .36);
     const cellWidth = Math.max(compact ? 126 : 170, width * widthShare);
     const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
-    const rows = Math.max(6, Math.ceil(photos.length / columns));
 
     photos.forEach((photo, index) => {
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
@@ -134,6 +133,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
       periodX = Math.max(bounds.width, width + marginX);
       periodY = Math.max(bounds.height, height + marginY);
     } else {
+      const rows = Math.max(6, Math.ceil(photos.length / columns));
       const rowHeights = Array(rows).fill(photoAreaHeight);
       positions.forEach((position, index) => {
         const row = Math.floor(index / columns);
