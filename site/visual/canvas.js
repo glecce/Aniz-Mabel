@@ -101,6 +101,10 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
 
     photos.forEach((photo, index) => {
+      if (photo.intrinsicSize) {
+        positions[index] = { imageHeight: 0 };
+        return;
+      }
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
       const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
       const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
@@ -114,6 +118,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     });
 
     positions.forEach((position, index) => {
+      position.width ??= tiles[index].offsetWidth;
       position.height = Math.max(position.imageHeight, tiles[index].offsetHeight);
     });
 
@@ -122,7 +127,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     let startX = width * .025;
     let startY = -height * .08;
     if (!isVideoGallery) {
-      const gap = compact ? 14 : 18;
+      const gap = Math.round(Math.min(16, Math.max(8, cellWidth * .04)));
       const bounds = packTiles(positions, columns, gap);
       if (portfolio) {
         startX = Math.max(startX, (width - bounds.width + gap) / 2);

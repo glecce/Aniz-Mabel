@@ -22,6 +22,20 @@
   pointer-events: none;
 }
 .canvas-header a { pointer-events: auto; }
+.sequences-tile {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: clamp(72px, 8vw, 128px);
+}
+.sequences-tile::before {
+  content: '';
+  display: block;
+  aspect-ratio: 386 / 298;
+  background-color: var(--ink);
+  -webkit-mask: url('/assets/sequences.svg') center / contain no-repeat;
+  mask: url('/assets/sequences.svg') center / contain no-repeat;
+}
+.sequences-tile:is(:hover, :focus-visible) { background-color: transparent; }
 .visual-canvas main { position: relative; height: 100%; }
 .infinite-gallery {
   position: absolute;

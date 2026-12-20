@@ -16,6 +16,7 @@ const contextData = document.querySelector('.photo-data-context');
 const cameraData = document.querySelector('.photo-data-camera');
 const isCountryGallery = wall.hasAttribute('data-country-gallery');
 const isVideoGallery = wall.hasAttribute('data-video-gallery');
+const isSequencesGallery = wall.hasAttribute('data-sequences');
 const englishMonth = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
 let photos = [];
 let active = -1;
@@ -30,7 +31,7 @@ const cameraProperties = [
   ['Aperture', 'aperture'],
 ];
 
-function focalLength(lens) {
+function lensFocalRange(lens) {
   const match = lens?.match(/(\d+(?:[.,]\d+)?)(?:(?:\s*mm)?\s*[-–—]\s*(\d+(?:[.,]\d+)?))?\s*mm\b/i);
   if (!match) return '';
   const [, start, end] = match;
@@ -49,8 +50,9 @@ function makeCaption(photo, index) {
   const country = getCountry(photo.country)?.name || photo.country;
   const place = [photo.city, isCountryGallery ? null : country].filter(Boolean).join(', ');
   const exposure = [photo.iso && `ISO ${photo.iso}`, photo.shutter, photo.aperture];
+  const focalDisplay = lensFocalRange(photo.lens) || photo.focalLength;
   const rows = isVideoGallery ? [[place], [photo.description]] :
-    [[place, photoDate(photo.date)?.textContent], [photo.camera, photo.focalLength || focalLength(photo.lens)], exposure];
+    [[place, photoDate(photo.date)?.textContent], [photo.camera, focalDisplay], exposure];
   for (const values of rows) {
     const text = values.filter(Boolean).join(' · ');
     if (!text) continue;
@@ -155,7 +157,7 @@ function showPhoto(index) {
     return item;
   }));
   cameraData?.replaceChildren(...cameraProperties.flatMap(([label, key]) => {
-    const value = key === 'lens' ? focalLength(photo.lens) : photo[key];
+    const value = key === 'lens' ? lensFocalRange(photo.lens) : photo[key];
     return value ? [makeRow(label, value)] : [];
   }));
 
@@ -264,12 +266,27 @@ async function loadVideos() {
   return catalog.video.filter(item => item.type !== 'image');
 }
 
+async function loadGallery() {
+  if (isVideoGallery) return loadVideos();
+  const catalog = await loadPhotos();
+  if (isSequencesGallery) return catalog.filter(photo => photo.sequence);
+  return catalog.filter(photo => !photo.sequence && photo.wall !== false);
+}
+
 if (!isCountryGallery) {
-  const label = isVideoGallery ? 'Videos' : 'Photographs';
+  const label = isVideoGallery ? 'Videos' : isSequencesGallery ? 'Sequences' : 'Photographs';
   try {
-    const items = isVideoGallery ? await loadVideos() : (await loadPhotos()).filter(photo => photo.wall !== false);
+    const items = await loadGallery();
+    const folder = wall.querySelector('.sequences-tile');
+    const layout = [...items];
     renderGallery(items);
-    if (items.length) mountCanvas(wall, items);
+    if (folder && (!isSequencesGallery || !items.length)) {
+      // Keep the folder in the layout, outside the viewer's photo navigation.
+      const index = Math.min(items.length, wall.clientWidth < 600 ? 4 : 7);
+      wall.insertBefore(folder, wall.children[index] ?? null);
+      layout.splice(index, 0, { intrinsicSize: true });
+    }
+    if (layout.length) mountCanvas(wall, layout, { portfolio: !items.length });
     else status.textContent = `${label} coming soon.`;
   } catch (error) {
     status.textContent = `Could not load ${label.toLowerCase()}.`;
