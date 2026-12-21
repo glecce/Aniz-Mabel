@@ -37,6 +37,7 @@ function packTiles(positions, columns, gap) {
 export function mountCanvas(surface, photos, { centered = false, portfolio = false } = {}) {
   const tiles = Array.from(surface.children);
   const isVideoGallery = surface.hasAttribute('data-video-gallery');
+  const isSequencesGallery = surface.hasAttribute('data-sequences');
   const defaultRatio = isVideoGallery ? 16 / 9 : 4 / 3;
   const positions = [];
   let offsetX = 0;
@@ -95,7 +96,8 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     const columns = portfolio
       ? Math.min(photos.length, compact ? 2 : 3)
       : Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
-    const widthShare = isVideoGallery ? (compact ? .46 : .255) : (compact ? .60 : .30);
+    const compactWidth = isVideoGallery || isSequencesGallery ? .46 : .60;
+    const widthShare = compact ? compactWidth : (isVideoGallery ? .255 : .30);
     const heightShare = isVideoGallery ? (compact ? .25 : .31) : (compact ? .33 : .36);
     const cellWidth = Math.max(compact ? 126 : 170, width * widthShare);
     const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
@@ -125,7 +127,8 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     const previousPeriodX = periodX;
     const previousPeriodY = periodY;
     let startX = width * .025;
-    let startY = -height * .08;
+    const headerHeight = isSequencesGallery ? document.querySelector('.canvas-header').offsetHeight : 0;
+    let startY = isSequencesGallery ? headerHeight : -height * .08;
     if (!isVideoGallery) {
       const gap = Math.round(Math.min(16, Math.max(8, cellWidth * .04)));
       const bounds = packTiles(positions, columns, gap);
@@ -136,7 +139,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
       marginX = Math.max(...positions.map(position => position.width));
       marginY = Math.max(...positions.map(position => position.height));
       periodX = Math.max(bounds.width, width + marginX);
-      periodY = Math.max(bounds.height, height + marginY);
+      periodY = Math.max(bounds.height + headerHeight, height + marginY);
     } else {
       const rows = Math.max(6, Math.ceil(photos.length / columns));
       const rowHeights = Array(rows).fill(photoAreaHeight);

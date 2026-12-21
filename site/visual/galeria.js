@@ -1,6 +1,6 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-import { mountCanvas } from './canvas.js?v=20261210-11';
+import { mountCanvas } from './canvas.js?v=20261221-2';
 
 const wall = document.querySelector('.infinite-gallery');
 const status = document.querySelector('.wall-status');
@@ -38,13 +38,18 @@ function lensFocalRange(lens) {
   return end ? `${start}-${end}mm` : `${start}mm`;
 }
 
+function photoLabel(photo, index) {
+  if (!isSequencesGallery) return photo.title;
+  return `${photo.title} · ${index + 1}/${photos.length}`;
+}
+
 function makeCaption(photo, index) {
   const caption = document.createElement('span');
   caption.className = 'canvas-caption';
   caption.id = `canvas-caption-${index}`;
   const title = document.createElement('span');
   title.className = 'canvas-caption-title';
-  title.textContent = photo.title;
+  title.textContent = photoLabel(photo, index);
   caption.append(title);
 
   const country = getCountry(photo.country)?.name || photo.country;
@@ -145,7 +150,7 @@ function showPhoto(index) {
     videoDescription.hidden = !photo.description;
   } else {
     photoInfo.open = false;
-    photoTitle.textContent = photo.title;
+    photoTitle.textContent = photoLabel(photo, active);
     image.src = photo.src;
     image.alt = photo.alt || photo.title;
   }
@@ -278,11 +283,21 @@ if (!isCountryGallery) {
   try {
     const items = await loadGallery();
     const shortcut = wall.querySelector('.sequences-tile');
+    const intro = wall.querySelector('.sequence-intro');
     const layout = [...items];
     renderGallery(items);
+    if (intro) {
+      const text = document.getElementById(intro.getAttribute('aria-controls'));
+      intro.addEventListener('click', () => {
+        text.showModal();
+        text.querySelector('article').scrollTop = 0;
+      });
+      wall.prepend(intro);
+      layout.unshift({ intrinsicSize: true });
+    }
     if (shortcut) {
       // Include the shortcut in the canvas, outside the viewer's photo navigation.
-      const index = Math.min(items.length, wall.clientWidth < 600 ? 4 : 7);
+      const index = Math.min(layout.length, wall.clientWidth < 600 ? 4 : 7);
       wall.insertBefore(shortcut, wall.children[index] ?? null);
       layout.splice(index, 0, { intrinsicSize: true });
     }
