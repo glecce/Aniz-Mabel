@@ -1,6 +1,6 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-import { mountCanvas } from './canvas.js?v=20261221-2';
+import { mountCanvas } from './canvas.js?v=20261221-8';
 
 const wall = document.querySelector('.infinite-gallery');
 const status = document.querySelector('.wall-status');
@@ -18,7 +18,7 @@ const isCountryGallery = wall.hasAttribute('data-country-gallery');
 const isVideoGallery = wall.hasAttribute('data-video-gallery');
 const isSequencesGallery = wall.hasAttribute('data-sequences');
 const englishMonth = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
-let photos = [];
+let viewerPhotos = [];
 let active = -1;
 let imageVersion = 0;
 let viewerOpener = null;
@@ -38,9 +38,9 @@ function lensFocalRange(lens) {
   return end ? `${start}-${end}mm` : `${start}mm`;
 }
 
-function photoLabel(photo, index) {
+function photoLabel(photo, index, total) {
   if (!isSequencesGallery) return photo.title;
-  return `${photo.title} · ${index + 1}/${photos.length}`;
+  return `${photo.title} · ${index + 1}/${total}`;
 }
 
 function makeCaption(photo, index) {
@@ -49,7 +49,7 @@ function makeCaption(photo, index) {
   caption.id = `canvas-caption-${index}`;
   const title = document.createElement('span');
   title.className = 'canvas-caption-title';
-  title.textContent = photoLabel(photo, index);
+  title.textContent = photo.title;
   caption.append(title);
 
   const country = getCountry(photo.country)?.name || photo.country;
@@ -68,7 +68,7 @@ function makeCaption(photo, index) {
   return caption;
 }
 
-function makeTile(photo, index) {
+function makeTile({ photo, group, position }, index) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'wall-photo';
@@ -89,9 +89,11 @@ function makeTile(photo, index) {
     thumbnail.className = 'canvas-video-placeholder';
   }
   button.append(thumbnail);
-  const caption = makeCaption(photo, index);
-  button.append(caption);
-  button.setAttribute('aria-describedby', caption.id);
+  if (!isSequencesGallery) {
+    const caption = makeCaption(photo, index);
+    button.append(caption);
+    button.setAttribute('aria-describedby', caption.id);
+  }
   const clearPointerReturn = () => button.removeAttribute('data-pointer-return');
   button.addEventListener('blur', clearPointerReturn);
   button.addEventListener('keydown', clearPointerReturn);
@@ -100,7 +102,8 @@ function makeTile(photo, index) {
     // Some browsers leave focus on the canvas when a button is clicked.
     button.focus({ preventScroll: true });
     resetTrackpad();
-    showPhoto(index);
+    viewerPhotos = group;
+    showPhoto(position);
     viewer.showModal();
   });
   return button;
@@ -138,8 +141,8 @@ function photoDate(date) {
 }
 
 function showPhoto(index) {
-  active = (index + photos.length) % photos.length;
-  const photo = photos[active];
+  active = (index + viewerPhotos.length) % viewerPhotos.length;
+  const photo = viewerPhotos[active];
   const version = ++imageVersion;
   if (isVideoGallery) {
     video.src = photo.src;
@@ -150,11 +153,11 @@ function showPhoto(index) {
     videoDescription.hidden = !photo.description;
   } else {
     photoInfo.open = false;
-    photoTitle.textContent = photoLabel(photo, active);
+    photoTitle.textContent = photoLabel(photo, active, viewerPhotos.length);
     image.src = photo.src;
     image.alt = photo.alt || photo.title;
   }
-  if (counter) counter.textContent = `${active + 1} / ${photos.length}`;
+  if (counter) counter.textContent = `${active + 1} / ${viewerPhotos.length}`;
   const context = [photo.city, photoCountry(photo.country), isVideoGallery ? null : photoDate(photo.date)].filter(Boolean);
   contextData.replaceChildren(...context.map(value => {
     const item = document.createElement('span');
@@ -260,8 +263,17 @@ viewer.addEventListener('close', () => {
 });
 
 export function renderGallery(items) {
-  photos = items;
-  wall.replaceChildren(...photos.map(makeTile));
+  // Keep the canvas order independent of the viewer's per-sequence navigation.
+  const groups = new Map();
+  const entries = items.map(photo => {
+    const key = photo.sequence || null;
+    if (!groups.has(key)) groups.set(key, []);
+    const group = groups.get(key);
+    const position = group.length;
+    group.push(photo);
+    return { photo, group, position };
+  });
+  wall.replaceChildren(...entries.map(makeTile));
 }
 
 async function loadVideos() {
@@ -297,7 +309,7 @@ if (!isCountryGallery) {
     }
     if (shortcut) {
       // Include the shortcut in the canvas, outside the viewer's photo navigation.
-      const index = Math.min(layout.length, wall.clientWidth < 600 ? 4 : 7);
+      const index = intro ? layout.length : Math.min(layout.length, wall.clientWidth < 600 ? 4 : 7);
       wall.insertBefore(shortcut, wall.children[index] ?? null);
       layout.splice(index, 0, { intrinsicSize: true });
     }

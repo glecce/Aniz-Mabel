@@ -22,16 +22,20 @@
   pointer-events: none;
 }
 .canvas-header a { pointer-events: auto; }
+.visual-canvas:has([data-sequences]) .canvas-header {
+  background: linear-gradient(180deg, #080808 0%, #080808ed 60%, transparent);
+}
 .sequences-tile {
   --gallery-icon: url('/assets/sequences.svg');
   position: absolute;
   inset: 0 auto auto 0;
   width: clamp(72px, 8vw, 128px);
 }
-[data-sequences] .sequences-tile {
+.camera-icon {
   --gallery-icon: url('/assets/singles.png');
   width: clamp(65px, 7.2vw, 115px);
 }
+.camera-icon::before { transform: scale(.9); }
 .sequences-tile::before {
   content: '';
   display: block;
@@ -47,13 +51,13 @@
   display: grid;
   gap: 1rem;
   width: min(45vw, clamp(13rem, 23vw, 21rem));
-  padding: .5rem .3rem 1rem;
+  padding: .75rem .3rem;
   border: 0;
   background: transparent;
   color: var(--muted);
   font-size: clamp(.8rem, 1vw, .95rem);
   line-height: 1.55;
-  text-align: left;
+  text-align: center;
 }
 .sequence-title {
   margin: 0;
@@ -63,7 +67,6 @@
   letter-spacing: -.05em;
   line-height: 1.15;
 }
-.sequence-read { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
 .sequence-text {
   width: min(45rem, calc(100% - 1.5rem));
   max-height: 90dvh;

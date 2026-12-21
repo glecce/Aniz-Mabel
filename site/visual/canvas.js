@@ -34,10 +34,69 @@ function packTiles(positions, columns, gap) {
   return { width, height: Math.max(...heights) };
 }
 
+// Keep the reading order intact. Only the positions on the canvas are shuffled.
+function sequenceOrder(tiles) {
+  const order = tiles.flatMap((tile, index) => tile.matches('.wall-photo') ? [index] : []);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+function packSequence(positions, order, gap, camera) {
+  const [center] = positions;
+  center.x = -center.width / 2;
+  center.y = -center.height / 2;
+
+  // Grow out from the text, testing the space beside each placed photograph.
+  const placed = [center];
+  for (const index of order) {
+    const tile = positions[index];
+    const { width, height } = tile;
+    let best = Infinity;
+    function consider(x, y) {
+      const distance = Math.hypot((x + width / 2) / 1.4, y + height / 2);
+      if (distance >= best) return;
+      if (placed.some(p => x < p.x + p.width + gap && x + width + gap > p.x &&
+                           y < p.y + p.height + gap && y + height + gap > p.y)) return;
+      best = distance;
+      tile.x = x;
+      tile.y = y;
+    }
+    for (const p of placed) {
+      const x = p.x + (p.width - width) / 2;
+      const y = p.y + (p.height - height) / 2;
+      consider(p.x - width - gap, y);
+      consider(p.x + p.width + gap, y);
+      consider(x, p.y - height - gap);
+      consider(x, p.y + p.height + gap);
+      // Fill the four sides of the introduction before expanding outwards.
+      if (p === center && best < Infinity) break;
+    }
+    placed.push(tile);
+  }
+  const left = Math.min(...placed.map(p => p.x));
+  const right = Math.max(...placed.map(p => p.x + p.width));
+  let width = right - left + gap;
+  if (camera) {
+    // Reserve a separate space between the series and its next wrap.
+    const separation = gap * 4;
+    camera.x = right + separation;
+    camera.y = -camera.height / 2;
+    width = camera.x + camera.width + separation - left;
+  }
+  return {
+    width,
+    height: Math.max(...placed.map(p => p.y + p.height)) - Math.min(...placed.map(p => p.y)) + gap,
+  };
+}
+
 export function mountCanvas(surface, photos, { centered = false, portfolio = false } = {}) {
   const tiles = Array.from(surface.children);
   const isVideoGallery = surface.hasAttribute('data-video-gallery');
-  const isSequencesGallery = surface.hasAttribute('data-sequences');
+  const sequence = surface.querySelector('.sequence-intro') ? sequenceOrder(tiles) : null;
+  const cameraIndex = tiles.findIndex(tile => tile.matches('.camera-icon'));
   const defaultRatio = isVideoGallery ? 16 / 9 : 4 / 3;
   const positions = [];
   let offsetX = 0;
@@ -96,11 +155,12 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     const columns = portfolio
       ? Math.min(photos.length, compact ? 2 : 3)
       : Math.max(compact ? 4 : 6, Math.ceil(Math.sqrt(photos.length)));
-    const compactWidth = isVideoGallery || isSequencesGallery ? .46 : .60;
+    const compactWidth = isVideoGallery || sequence ? .46 : .60;
     const widthShare = compact ? compactWidth : (isVideoGallery ? .255 : .30);
     const heightShare = isVideoGallery ? (compact ? .25 : .31) : (compact ? .33 : .36);
     const cellWidth = Math.max(compact ? 126 : 170, width * widthShare);
     const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
+    const introWidth = sequence ? tiles[0].offsetWidth : 0;
 
     photos.forEach((photo, index) => {
       if (photo.intrinsicSize) {
@@ -112,7 +172,8 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
       const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
       const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
       const photoWidth = !isVideoGallery && ratio < 1 ? Math.min(cellWidth * .92, baseWidth * 1.32) : baseWidth;
-      const imageWidth = photo.textOnly ? Math.min(300, cellWidth) : photoWidth;
+      let imageWidth = photo.textOnly ? Math.min(300, cellWidth) : photoWidth;
+      if (sequence) imageWidth = Math.min(introWidth, Math.round(imageWidth));
       const imageHeight = photo.textOnly ? 0 : imageWidth / ratio;
       tiles[index].style.width = `${imageWidth}px`;
       tiles[index].style.setProperty('--canvas-image-height', `${imageHeight}px`);
@@ -121,17 +182,26 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
 
     positions.forEach((position, index) => {
       position.width ??= tiles[index].offsetWidth;
-      position.height = Math.max(position.imageHeight, tiles[index].offsetHeight);
+      position.height = Math.max(Math.ceil(position.imageHeight), tiles[index].offsetHeight);
     });
 
     const previousPeriodX = periodX;
     const previousPeriodY = periodY;
     let startX = width * .025;
-    const headerHeight = isSequencesGallery ? document.querySelector('.canvas-header').offsetHeight : 0;
-    let startY = isSequencesGallery ? headerHeight : -height * .08;
+    let startY = -height * .08;
     if (!isVideoGallery) {
       const gap = Math.round(Math.min(16, Math.max(8, cellWidth * .04)));
-      const bounds = packTiles(positions, columns, gap);
+      const bounds = sequence
+        ? packSequence(positions, sequence, gap, positions[cameraIndex])
+        : packTiles(positions, columns, gap);
+      if (sequence) {
+        const centerY = (height + document.querySelector('.canvas-header').offsetHeight) / 2;
+        for (const position of positions) {
+          position.x += width / 2;
+          position.y += centerY;
+        }
+        startX = startY = 0;
+      }
       if (portfolio) {
         startX = Math.max(startX, (width - bounds.width + gap) / 2);
         startY = Math.max(gap, (height - bounds.height + gap) / 2);
@@ -139,7 +209,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
       marginX = Math.max(...positions.map(position => position.width));
       marginY = Math.max(...positions.map(position => position.height));
       periodX = Math.max(bounds.width, width + marginX);
-      periodY = Math.max(bounds.height + headerHeight, height + marginY);
+      periodY = Math.max(bounds.height, height + marginY);
     } else {
       const rows = Math.max(6, Math.ceil(photos.length / columns));
       const rowHeights = Array(rows).fill(photoAreaHeight);
