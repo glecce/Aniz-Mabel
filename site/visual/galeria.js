@@ -277,13 +277,13 @@ if (!isCountryGallery) {
   const label = isVideoGallery ? 'Videos' : isSequencesGallery ? 'Sequences' : 'Photographs';
   try {
     const items = await loadGallery();
-    const folder = wall.querySelector('.sequences-tile');
+    const shortcut = wall.querySelector('.sequences-tile');
     const layout = [...items];
     renderGallery(items);
-    if (folder && (!isSequencesGallery || !items.length)) {
-      // Keep the folder in the layout, outside the viewer's photo navigation.
+    if (shortcut) {
+      // Include the shortcut in the canvas, outside the viewer's photo navigation.
       const index = Math.min(items.length, wall.clientWidth < 600 ? 4 : 7);
-      wall.insertBefore(folder, wall.children[index] ?? null);
+      wall.insertBefore(shortcut, wall.children[index] ?? null);
       layout.splice(index, 0, { intrinsicSize: true });
     }
     if (layout.length) mountCanvas(wall, layout, { portfolio: !items.length });
