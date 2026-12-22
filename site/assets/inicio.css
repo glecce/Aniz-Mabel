@@ -11,30 +11,34 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   grid-column: 1;
   justify-self: start;
 }
-.about-link {
+.contact-link {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
   display: grid;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: .2rem;
-  font-size: clamp(.6rem, 1.15vw, .85rem);
-  line-height: 1.15;
-  text-align: right;
-  text-transform: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
 }
-:is(.about-link, .about-content a):is(:hover, :focus-visible) { background-color: transparent; }
-.about-content { max-width: 46rem; }
-.about-content h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); }
-.about-content h2 { margin: 0 0 .45rem; font-size: 1.25rem; }
-.about-content section + section {
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+.pigeon-icon {
+  width: 34px;
+  aspect-ratio: 44 / 34;
+  background-color: currentColor;
+  -webkit-mask: url('/assets/carrier-pigeon.svg') center / contain no-repeat;
+  mask: url('/assets/carrier-pigeon.svg') center / contain no-repeat;
 }
-.about-content p { max-width: 60ch; margin: 0 0 .75rem; text-transform: none; }
-.about-content section a { text-decoration: underline; }
+:is(.contact-link, .contact-content a):is(:hover, :focus-visible) { background-color: transparent; }
+.contact-page {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.contact-page .site-top { align-self: start; }
+.contact-page .contact-content { max-width: 46rem; padding-block: 0; text-align: center; }
+.contact-content address { display: grid; justify-items: center; font-style: normal; }
+.contact-content address a { display: grid; align-items: center; min-height: 44px; text-decoration: underline; }
 
 .areas {
   display: grid;
