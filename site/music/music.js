@@ -112,7 +112,12 @@ touchControls.addEventListener('change', () => {
 });
 mountCanvas(gallery, [{}], { centered: true });
 gallery.addEventListener('pointerdown', () => {
+  // WebKit can restore :focus-visible to the whole gallery after the dialog closes.
+  gallery.setAttribute('data-pointer-focus', '');
   if (!manual && player.hasAttribute('src')) stopPreview();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab' || event.target === gallery) gallery.removeAttribute('data-pointer-focus');
 });
 player.addEventListener('pause', updateControls);
 player.addEventListener('playing', updateControls);

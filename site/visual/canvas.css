@@ -166,6 +166,8 @@
   grid-template-rows: minmax(0, 1fr) auto;
 }
 .music-gallery { position: relative; }
+.music-gallery:focus-visible { outline-offset: -3px; }
+.music-gallery[data-pointer-focus]:focus-visible { outline: none; }
 .music-collection {
   position: absolute;
   top: 0;
@@ -271,6 +273,7 @@
   justify-content: center;
   align-items: center;
   gap: .25rem;
+  padding-top: .75rem;
   padding-bottom: max(.65rem, env(safe-area-inset-bottom, 0px));
 }
 .music-preview-status {
