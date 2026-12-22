@@ -60,6 +60,35 @@
   white-space: nowrap;
 }
 
+.site-handle button {
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.site-handle button:focus-visible { outline: 2px solid var(--focus); }
+
+.falling-source {
+  -webkit-text-fill-color: transparent;
+  text-decoration-color: transparent;
+}
+.falling-letters {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
 .back-icon {
   display: inline-block;
   width: 24px;

@@ -1,72 +1,123 @@
-import { mountCanvas } from '../visual/canvas.js?v=20261209-33';
+import { mountCanvas } from '../visual/canvas.js?v=20261222-2';
 
 const gallery = document.querySelector('.music-gallery');
-mountCanvas(gallery, [{}], { centered: true });
-
-const enable = document.querySelector('.music-preview-enable');
-const status = document.querySelector('.music-preview-status');
+const touchControls = matchMedia('(any-pointer: coarse), (hover: none)');
+const tracks = [...gallery.querySelectorAll('[data-preview]')];
+const previewButtons = new Map();
+const controls = document.querySelector('.music-player');
+const playButton = controls.querySelector('.music-play');
+const status = controls.querySelector('.music-preview-status');
 const player = new Audio();
 player.preload = 'none';
 player.volume = .45;
-let activeTrack = null;
-let blockedTrack = null;
+let selected = tracks[0];
+let manual = false;
 let request = 0;
 
-function stopPreview() {
+function previewTitle(track) {
+  return track.dataset.previewTitle || track.querySelector('.canvas-caption-title').textContent;
+}
+
+function updateControls() {
+  const playing = !player.paused;
+  playButton.toggleAttribute('data-playing', playing);
+  playButton.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
+  for (const [track, button] of previewButtons) {
+    const active = playing && track === selected;
+    track.toggleAttribute('data-preview-playing', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function pausePreview() {
   request++;
-  activeTrack?.removeAttribute('data-preview-playing');
-  activeTrack = null;
-  status.textContent = '';
   player.pause();
+  updateControls();
+}
+
+function stopPreview() {
+  manual = false;
+  pausePreview();
+  status.textContent = '';
   player.removeAttribute('src');
   player.load();
 }
 
-async function playPreview(track) {
-  if (activeTrack === track) return;
-  stopPreview();
-  const version = request;
-  activeTrack = track;
-  blockedTrack = null;
-  enable.hidden = true;
-  player.src = track.dataset.preview;
+async function playPreview(track, explicit = false) {
+  if (selected !== track) {
+    stopPreview();
+    selected = track;
+  }
+  manual = explicit;
+  status.textContent = previewTitle(track);
+  if (!player.hasAttribute('src')) player.src = track.dataset.preview;
+  const version = ++request;
   try {
-    await player.play();
-    if (version !== request) return;
-    track.setAttribute('data-preview-playing', '');
-    const title = track.dataset.previewTitle || track.querySelector('.canvas-caption-title').textContent;
-    status.textContent = `Now playing: ${title}`;
+    const started = player.play();
+    updateControls();
+    await started;
   } catch (error) {
     if (version !== request) return;
     stopPreview();
-    if (error.name === 'NotAllowedError') {
-      blockedTrack = track;
-      enable.hidden = false;
-    } else {
-      status.textContent = 'Preview unavailable.';
-    }
+    if (error.name !== 'NotAllowedError') status.textContent = 'Preview unavailable.';
   }
 }
 
-for (const track of gallery.querySelectorAll('[data-preview]')) {
-  const endPreview = () => { if (activeTrack === track) stopPreview(); };
+function togglePreview(track) {
+  if (selected === track && !player.paused) pausePreview();
+  else playPreview(track, true);
+}
+
+function changeTrack(direction) {
+  const index = (tracks.indexOf(selected) + direction + tracks.length) % tracks.length;
+  playPreview(tracks[index], true);
+}
+
+for (const track of tracks) {
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'music-preview-toggle';
+  toggle.setAttribute('aria-label', `Preview ${previewTitle(track)}`);
+  toggle.setAttribute('aria-pressed', 'false');
+  toggle.hidden = !touchControls.matches;
+  previewButtons.set(track, toggle);
+  track.after(toggle);
+  toggle.addEventListener('click', () => togglePreview(track));
+
+  // Hover previews must not interrupt a track chosen with the playback controls.
+  const endPreview = () => {
+    if (!manual && selected === track && player.hasAttribute('src')) stopPreview();
+  };
   track.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse' && !gallery.hasAttribute('data-dragging')) playPreview(track);
+    if (!manual && toggle.hidden && event.pointerType === 'mouse' && !gallery.hasAttribute('data-dragging')) {
+      playPreview(track);
+    }
   });
   track.addEventListener('pointerleave', endPreview);
   track.addEventListener('focus', () => {
-    if (track.matches(':focus-visible')) playPreview(track);
+    if (!manual && toggle.hidden && track.matches(':focus-visible')) playPreview(track);
   });
   track.addEventListener('blur', endPreview);
 }
 
+if (selected) {
+  controls.hidden = false;
+  controls.querySelector('.music-previous').addEventListener('click', () => changeTrack(-1));
+  controls.querySelector('.music-next').addEventListener('click', () => changeTrack(1));
+  playButton.addEventListener('click', () => togglePreview(selected));
+}
+touchControls.addEventListener('change', () => {
+  stopPreview();
+  for (const toggle of previewButtons.values()) toggle.hidden = !touchControls.matches;
+});
+mountCanvas(gallery, [{}], { centered: true });
 gallery.addEventListener('pointerdown', () => {
-  if (activeTrack) stopPreview();
+  if (!manual && player.hasAttribute('src')) stopPreview();
 });
-enable.addEventListener('click', () => {
-  if (blockedTrack) playPreview(blockedTrack);
-});
+player.addEventListener('pause', updateControls);
+player.addEventListener('playing', updateControls);
 player.addEventListener('ended', stopPreview);
+window.addEventListener('pagehide', stopPreview);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopPreview();
 });
@@ -115,8 +166,6 @@ gallery.addEventListener('click', event => {
   if (!tile || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   stopPreview();
-  blockedTrack = null;
-  enable.hidden = true;
   platformTitle.textContent = tile.querySelector('.canvas-caption-title').textContent;
   const links = [['Spotify', tile.href], ...services[tile.dataset.platforms]];
   platformLinks.replaceChildren(...links.map(([name, href]) => {

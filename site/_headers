@@ -6,6 +6,8 @@
   Cache-Control: private, no-cache
 /visual/canvas.js
   Cache-Control: private, no-cache
+/assets/letras.js
+  Cache-Control: private, no-cache
 /assets/cores.css
   Cache-Control: private, no-cache
 /assets/inicio.css

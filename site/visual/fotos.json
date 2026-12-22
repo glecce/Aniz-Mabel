@@ -1,5 +1,26 @@
 [
   {
+    "id": "coca-cola-quente",
+    "title": "coca cola quente",
+    "alt": "A rusted handrail casts a shadow across algae-covered rocks beside deep blue water in Malta.",
+    "src": "/assets/fotos/coca-cola-quente.webp",
+    "full": "https://media.anizmabel.com/fotos/coca%20cola%20quente.jpg",
+    "width": 1600,
+    "height": 1067,
+    "camera": "Sony α7 IV",
+    "cameraModel": "ILCE-7M4",
+    "lens": "FE 28-70mm F3.5-5.6 OSS",
+    "focalLength": "70 mm",
+    "iso": "12800",
+    "shutter": "1/5000 s",
+    "aperture": "f/20",
+    "exposureCompensation": "0 EV",
+    "originalFile": "JPEG · 4185 × 2790 · 11 MP · 17.5 MB",
+    "country": "Malta",
+    "date": "2026-02-24",
+    "time": "14:53:17"
+  },
+  {
     "id": "flash-gordon",
     "title": "flash gordon",
     "alt": "Red streaks of light across a plush dog and a toy cash register.",

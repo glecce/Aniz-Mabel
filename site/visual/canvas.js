@@ -132,8 +132,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     width = surface.clientWidth;
     height = surface.clientHeight;
     if (centered) {
-      const tileWidth = Math.min(width * .94, height * 1.05, 770);
-      tiles[0].style.width = `${tileWidth}px`;
+      const tileWidth = tiles[0].offsetWidth;
       const tileHeight = tiles[0].offsetHeight;
       const previousPeriodX = periodX;
       const previousPeriodY = periodY;

@@ -7,8 +7,9 @@
   <title>Music — Aniz Mabel</title>
   <link rel="canonical" href="https://anizmabel.com/music/">
   <link rel="stylesheet" href="/visual/estilo.css?v=20261210-15">
-  <link rel="stylesheet" href="/visual/canvas.css?v=20261210-15">
-  <script type="module" src="/music/music.js?v=20261209-33"></script>
+  <link rel="stylesheet" href="/visual/canvas.css?v=20261222-3">
+  <script type="module" src="/music/music.js?v=20261222-3"></script>
+  <script type="module" src="/assets/letras.js"></script>
 </head>
 <body class="visual-canvas">
   <header class="site-top canvas-header">
@@ -16,7 +17,7 @@
     <h1 class="site-handle">@anizmabel</h1>
     <a class="map-link" href="/map/" aria-label="Open world map" title="World map"><span class="globe-symbol" aria-hidden="true"></span></a>
   </header>
-  <main>
+  <main class="music-page">
     <div class="infinite-gallery music-gallery" role="region" aria-label="Music by Banana Cookie and Lecce. Drag, scroll, or use the arrow keys to explore." tabindex="0">
       <div class="music-collection">
         <section class="music-artist" aria-labelledby="banana-cookie-name">
@@ -73,8 +74,16 @@
         </section>
       </div>
     </div>
-    <button class="music-preview-enable" type="button" hidden>Enable previews</button>
-    <p class="music-preview-status" role="status"></p>
+    <div class="music-player" role="group" aria-label="Music previews" hidden>
+      <p class="music-preview-status" role="status"></p>
+      <button type="button" class="music-previous" aria-label="Previous preview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v14H4zm16 0v14L8 12z"/></svg>
+      </button>
+      <button type="button" class="music-play" aria-label="Play preview"></button>
+      <button type="button" class="music-next" aria-label="Next preview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h3v14h-3zM4 5l12 7-12 7z"/></svg>
+      </button>
+    </div>
   </main>
   <dialog class="music-platforms" aria-labelledby="music-platform-title">
     <header>
