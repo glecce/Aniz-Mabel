@@ -6,7 +6,22 @@
 body { margin: 0; font-size: 1.125rem; }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .edition { width: min(94%, 1510px); margin-inline: auto; }
-.front .edition { padding-bottom: clamp(1rem, 4vw, 3.1rem); }
+.front {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.front footer {
+  margin-top: auto;
+  padding-block: clamp(1.25rem, 4vh, 3rem) max(1.25rem, 4vh, env(safe-area-inset-bottom));
+}
+.site-logo {
+  display: block;
+  width: clamp(3rem, 7vh, 4rem);
+  height: auto;
+  margin-inline: auto;
+}
 .front .site-top .map-link {
   grid-column: 1;
   justify-self: start;
@@ -48,7 +63,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   margin: clamp(1.75rem, 8vh, 6rem) 0 0;
   padding: 0;
   list-style: none;
-  font: 500 clamp(1.45rem, 3.3vw, 2.85rem)/1.2 var(--text-font);
+  font: 500 clamp(1.45rem, min(3.3vw, 4.9vh), 2.85rem)/1.2 var(--text-font);
 }
 .areas a {
   display: flex;
