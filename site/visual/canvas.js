@@ -9,6 +9,62 @@ const arrowDirection = {
   ArrowDown: [0, -1],
 };
 
+// Subtract a placed photo from the available rectangles and discard contained fragments.
+function remainingSpaces(spaces, x, y, right, bottom) {
+  const free = [];
+  for (const space of spaces) {
+    if (space.x >= right || space.y >= bottom || space.right <= x || space.bottom <= y) {
+      free.push(space);
+      continue;
+    }
+    if (space.x < x) free.push({ ...space, right: x });
+    if (space.y < y) free.push({ ...space, bottom: y });
+    if (space.right > right) free.push({ ...space, x: right });
+    if (space.bottom > bottom) free.push({ ...space, y: bottom });
+  }
+  return free.filter(s => !free.some(t => s !== t && s.x >= t.x && s.y >= t.y &&
+    s.right <= t.right && s.bottom <= t.bottom));
+}
+
+function packPhotos(positions, gap, viewportWidth, viewportHeight) {
+  const widest = Math.max(...positions.map(tile => tile.width));
+  const tallest = Math.max(...positions.map(tile => tile.height));
+  const minWidth = viewportWidth + widest;
+  const minHeight = viewportHeight + tallest;
+  let best;
+
+  // Try different wrap widths and keep the tightest layout, including captions.
+  for (let i = 0; i <= 12; i++) {
+    const limit = minWidth + i * widest / 8;
+    let spaces = [{ x: 0, y: 0, right: limit, bottom: Infinity }];
+    let width = minWidth;
+    let height = minHeight;
+    const points = [];
+    for (const tile of positions) {
+      const w = tile.width + gap;
+      const h = tile.height + gap;
+      let slot;
+      let bestScore = Infinity;
+      for (const space of spaces) {
+        if (space.right - space.x < w || space.bottom - space.y < h) continue;
+        const score = space.y + space.x * .45;
+        if (score < bestScore) {
+          slot = space;
+          bestScore = score;
+        }
+      }
+      const { x, y } = slot;
+      points.push({ x, y });
+      width = Math.max(width, x + w);
+      height = Math.max(height, y + h);
+      spaces = remainingSpaces(spaces, x, y, x + w, y + h);
+    }
+    if (!best || width * height < best.width * best.height) best = { points, width, height };
+  }
+  positions.forEach((tile, index) => Object.assign(tile, best.points[index]));
+  return best;
+}
+
 function packTiles(positions, columns, gap) {
   const count = Math.min(columns, positions.length);
   const widths = Array(count).fill(0);
@@ -44,7 +100,7 @@ function sequenceOrder(tiles) {
   return order;
 }
 
-function packSequence(positions, order, gap, camera) {
+function packSequence(positions, order, gap) {
   const [center] = positions;
   center.x = -center.width / 2;
   center.y = -center.height / 2;
@@ -78,25 +134,17 @@ function packSequence(positions, order, gap, camera) {
   }
   const left = Math.min(...placed.map(p => p.x));
   const right = Math.max(...placed.map(p => p.x + p.width));
-  let width = right - left + gap;
-  if (camera) {
-    // Reserve a separate space between the series and its next wrap.
-    const separation = gap * 4;
-    camera.x = right + separation;
-    camera.y = -camera.height / 2;
-    width = camera.x + camera.width + separation - left;
-  }
   return {
-    width,
+    width: right - left + gap,
     height: Math.max(...placed.map(p => p.y + p.height)) - Math.min(...placed.map(p => p.y)) + gap,
   };
 }
 
 export function mountCanvas(surface, photos, { centered = false, portfolio = false } = {}) {
   const tiles = Array.from(surface.children);
+  const isPhotoGallery = !portfolio && surface.hasAttribute('data-photo-gallery');
   const isVideoGallery = surface.hasAttribute('data-video-gallery');
   const sequence = surface.querySelector('.sequence-intro') ? sequenceOrder(tiles) : null;
-  const cameraIndex = tiles.findIndex(tile => tile.matches('.camera-icon'));
   const defaultRatio = isVideoGallery ? 16 / 9 : 4 / 3;
   const positions = [];
   let offsetX = 0;
@@ -107,6 +155,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
   let periodY = 0;
   let marginX = 0;
   let marginY = 0;
+  let moved = false;
   let pending = 0;
   let pointer = null;
   let suppressClick = false;
@@ -123,6 +172,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
   }
 
   function move(dx, dy) {
+    moved = true;
     offsetX = wrap(offsetX + dx, periodX);
     offsetY = wrap(offsetY + dy, periodY);
     if (!pending) pending = requestAnimationFrame(paint);
@@ -131,6 +181,7 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
   function layout() {
     width = surface.clientWidth;
     height = surface.clientHeight;
+    if (width < 32 || !height) return;
     if (centered) {
       const tileWidth = tiles[0].offsetWidth;
       const tileHeight = tiles[0].offsetHeight;
@@ -159,6 +210,11 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     const heightShare = isVideoGallery ? (compact ? .25 : .31) : (compact ? .33 : .36);
     const cellWidth = Math.max(compact ? 126 : 170, width * widthShare);
     const photoAreaHeight = Math.max(127, height * heightShare, cellWidth * .66);
+    const gap = isPhotoGallery
+      ? Math.round(Math.max(8, Math.min(14, width * .009)))
+      : Math.round(Math.min(16, Math.max(8, cellWidth * .04)));
+    // Equal image area gives portrait and landscape photographs the same visual weight.
+    const photoSize = compact ? (width - 4 * gap) / 2 : Math.sqrt(width * height / 9.5);
     const introWidth = sequence ? tiles[0].offsetWidth : 0;
 
     photos.forEach((photo, index) => {
@@ -167,12 +223,17 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
         return;
       }
       const ratio = photo.width && photo.height ? photo.width / photo.height : defaultRatio;
-      const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
-      const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
-      const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
-      const photoWidth = !isVideoGallery && ratio < 1 ? Math.min(cellWidth * .92, baseWidth * 1.32) : baseWidth;
-      let imageWidth = photo.textOnly ? Math.min(300, cellWidth) : photoWidth;
-      if (sequence) imageWidth = Math.min(introWidth, Math.round(imageWidth));
+      let imageWidth;
+      if (isPhotoGallery) {
+        imageWidth = photoSize * Math.sqrt(ratio);
+      } else {
+        const variedScale = [.85, .64, .91, .68, .73, .82, .62][index % 7];
+        const scale = !isVideoGallery && compact ? Math.max(variedScale, .74) : variedScale;
+        const baseWidth = Math.min(cellWidth, photoAreaHeight * ratio) * scale;
+        const photoWidth = !isVideoGallery && ratio < 1 ? Math.min(cellWidth * .92, baseWidth * 1.32) : baseWidth;
+        imageWidth = photo.textOnly ? Math.min(300, cellWidth) : photoWidth;
+        if (sequence) imageWidth = Math.min(introWidth, Math.round(imageWidth));
+      }
       const imageHeight = photo.textOnly ? 0 : imageWidth / ratio;
       tiles[index].style.width = `${imageWidth}px`;
       tiles[index].style.setProperty('--canvas-image-height', `${imageHeight}px`);
@@ -189,10 +250,12 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
     let startX = width * .025;
     let startY = -height * .08;
     if (!isVideoGallery) {
-      const gap = Math.round(Math.min(16, Math.max(8, cellWidth * .04)));
       const bounds = sequence
-        ? packSequence(positions, sequence, gap, positions[cameraIndex])
-        : packTiles(positions, columns, gap);
+        ? packSequence(positions, sequence, gap)
+        : isPhotoGallery
+          ? packPhotos(positions, gap, width, height)
+          : packTiles(positions, columns, gap);
+      if (isPhotoGallery) startX = startY = gap;
       if (sequence) {
         const centerY = (height + document.querySelector('.canvas-header').offsetHeight) / 2;
         for (const position of positions) {
@@ -234,8 +297,8 @@ export function mountCanvas(surface, photos, { centered = false, portfolio = fal
         position.y = rowTops[row] + (rowHeights[row] - position.height) * verticalOffsets[(row * 2 + col) % verticalOffsets.length];
       });
     }
-    offsetX = previousPeriodX ? offsetX * periodX / previousPeriodX : startX;
-    offsetY = previousPeriodY ? offsetY * periodY / previousPeriodY : startY;
+    offsetX = moved && previousPeriodX ? offsetX * periodX / previousPeriodX : startX;
+    offsetY = moved && previousPeriodY ? offsetY * periodY / previousPeriodY : startY;
     if (pending) cancelAnimationFrame(pending);
     paint();
   }

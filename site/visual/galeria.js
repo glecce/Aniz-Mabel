@@ -1,6 +1,6 @@
 import { countryAddress, countryLabel, getCountry, loadPhotos } from '../map/countries.js?v=20261120-11';
 
-import { mountCanvas } from './canvas.js?v=20261221-8';
+import { mountCanvas } from './canvas.js?v=20261223-10';
 
 const wall = document.querySelector('.infinite-gallery');
 const status = document.querySelector('.wall-status');
@@ -350,7 +350,6 @@ if (!isCountryGallery) {
   const label = isVideoGallery ? 'Videos' : isSequencesGallery ? 'Sequences' : 'Photographs';
   try {
     const items = await loadGallery();
-    const shortcut = wall.querySelector('.sequences-tile');
     const intro = wall.querySelector('.sequence-intro');
     const layout = [...items];
     renderGallery(items);
@@ -363,12 +362,6 @@ if (!isCountryGallery) {
       });
       wall.prepend(intro);
       layout.unshift({ intrinsicSize: true });
-    }
-    if (shortcut) {
-      // Include the shortcut in the canvas, outside the viewer's photo navigation.
-      const index = intro ? layout.length : Math.min(layout.length, wall.clientWidth < 600 ? 4 : 7);
-      wall.insertBefore(shortcut, wall.children[index] ?? null);
-      layout.splice(index, 0, { intrinsicSize: true });
     }
     if (layout.length) mountCanvas(wall, layout, {
       centered: isVideoGallery && layout.length === 1,
