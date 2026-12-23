@@ -30,6 +30,8 @@ try {
       }
       checkCategory(project.category, project.title);
       checkAsset(project.src);
+      if (project.preview) checkAsset(project.preview);
+      if (project.fallback) checkAsset(project.fallback);
       if (project.poster) checkAsset(project.poster);
     }
   }

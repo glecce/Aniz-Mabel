@@ -68,15 +68,61 @@ function makeCaption(photo, index) {
   return caption;
 }
 
+function makeVideoPreview(photo) {
+  const clip = document.createElement('video');
+  clip.className = 'canvas-preview';
+  clip.setAttribute('aria-hidden', 'true');
+  clip.muted = true;
+  clip.playsInline = true;
+  clip.loop = true;
+  clip.preload = 'none';
+  clip.src = photo.preview || photo.fallback || photo.src;
+  return clip;
+}
+
+function watchVideoPreviews() {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set();
+
+  function update() {
+    for (const clip of visible) {
+      if (viewer.open || document.hidden || reducedMotion.matches) {
+        clip.pause();
+        // Keep the first frame visible when automatic motion is disabled.
+        if (reducedMotion.matches) clip.preload = 'metadata';
+      } else {
+        clip.play().catch(() => {}); // The tile still opens the player if autoplay is blocked.
+      }
+    }
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else {
+        visible.delete(target);
+        target.pause();
+      }
+    }
+    update();
+  });
+  wall.querySelectorAll('.canvas-preview').forEach(clip => observer.observe(clip));
+  document.addEventListener('visibilitychange', update);
+  reducedMotion.addEventListener('change', update);
+  new MutationObserver(update).observe(viewer, { attributes: true, attributeFilter: ['open'] });
+}
+
 function makeTile({ photo, group, position }, index) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'wall-photo';
   button.setAttribute('aria-label', `${isVideoGallery ? 'Play' : 'Enlarge'}: ${photo.alt || photo.title}`);
-  const preview = isVideoGallery ? photo.poster : photo.src;
-  const thumbnail = document.createElement(preview ? 'img' : 'span');
-  if (preview) {
-    thumbnail.src = preview;
+  if (isVideoGallery) {
+    button.append(makeVideoPreview(photo));
+    if (photo.width && photo.height) button.style.setProperty('--video-ratio', photo.width / photo.height);
+  } else {
+    const thumbnail = document.createElement('img');
+    thumbnail.src = photo.src;
     thumbnail.draggable = false;
     thumbnail.alt = '';
     if (photo.width && photo.height) {
@@ -85,10 +131,8 @@ function makeTile({ photo, group, position }, index) {
     }
     thumbnail.loading = index < 12 ? 'eager' : 'lazy';
     thumbnail.decoding = 'async';
-  } else {
-    thumbnail.className = 'canvas-video-placeholder';
+    button.append(thumbnail);
   }
-  button.append(thumbnail);
   if (!isSequencesGallery) {
     const caption = makeCaption(photo, index);
     button.append(caption);
@@ -98,7 +142,7 @@ function makeTile({ photo, group, position }, index) {
   button.addEventListener('blur', clearPointerReturn);
   button.addEventListener('keydown', clearPointerReturn);
   button.addEventListener('click', event => {
-    viewerOpener = { button, fromPointer: !isVideoGallery && event.detail > 0 };
+    viewerOpener = { button, fromPointer: event.detail > 0 };
     // Some browsers leave focus on the canvas when a button is clicked.
     button.focus({ preventScroll: true });
     resetTrackpad();
@@ -145,19 +189,31 @@ function showPhoto(index) {
   const photo = viewerPhotos[active];
   const version = ++imageVersion;
   if (isVideoGallery) {
-    video.src = photo.src;
+    const source = document.createElement('source');
+    source.src = photo.src;
+    if (photo.sourceType) source.type = photo.sourceType;
+    video.replaceChildren(source);
+    if (photo.fallback) {
+      const fallback = document.createElement('source');
+      fallback.src = photo.fallback;
+      video.append(fallback);
+    }
     video.setAttribute('aria-label', photo.title);
     if (photo.poster) video.poster = photo.poster;
     else video.removeAttribute('poster');
     videoDescription.textContent = photo.description || '';
     videoDescription.hidden = !photo.description;
+    for (const nav of viewer.querySelectorAll('.viewer-nav')) nav.hidden = viewerPhotos.length === 1;
+    video.load();
+    // If playback is blocked, the native controls remain available.
+    video.play().catch(() => {});
   } else {
     photoInfo.open = false;
     photoTitle.textContent = photoLabel(photo, active, viewerPhotos.length);
     image.src = photo.src;
     image.alt = photo.alt || photo.title;
   }
-  if (counter) counter.textContent = `${active + 1} / ${viewerPhotos.length}`;
+  if (counter) counter.textContent = isVideoGallery && viewerPhotos.length === 1 ? photo.title : `${active + 1} / ${viewerPhotos.length}`;
   const context = [photo.city, photoCountry(photo.country), isVideoGallery ? null : photoDate(photo.date)].filter(Boolean);
   contextData.replaceChildren(...context.map(value => {
     const item = document.createElement('span');
@@ -236,7 +292,7 @@ viewer.addEventListener('wheel', event => {
 document.querySelector('.viewer-prev')?.addEventListener('click', () => showPhoto(active - 1));
 document.querySelector('.viewer-next')?.addEventListener('click', () => showPhoto(active + 1));
 viewer.addEventListener('keydown', event => {
-  if (event.target === video) return;
+  if (event.target === video || viewerPhotos.length < 2) return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();
   showPhoto(active + (event.key === 'ArrowLeft' ? -1 : 1));
@@ -256,7 +312,7 @@ viewer.addEventListener('close', () => {
   image?.removeAttribute('src');
   if (video) {
     video.pause();
-    video.removeAttribute('src');
+    video.replaceChildren();
     video.removeAttribute('poster');
     video.load();
   }
@@ -298,6 +354,7 @@ if (!isCountryGallery) {
     const intro = wall.querySelector('.sequence-intro');
     const layout = [...items];
     renderGallery(items);
+    if (isVideoGallery) watchVideoPreviews();
     if (intro) {
       const text = document.getElementById(intro.getAttribute('aria-controls'));
       intro.addEventListener('click', () => {
@@ -313,7 +370,10 @@ if (!isCountryGallery) {
       wall.insertBefore(shortcut, wall.children[index] ?? null);
       layout.splice(index, 0, { intrinsicSize: true });
     }
-    if (layout.length) mountCanvas(wall, layout, { portfolio: !items.length });
+    if (layout.length) mountCanvas(wall, layout, {
+      centered: isVideoGallery && layout.length === 1,
+      portfolio: !items.length,
+    });
     else status.textContent = `${label} coming soon.`;
   } catch (error) {
     status.textContent = `Could not load ${label.toLowerCase()}.`;

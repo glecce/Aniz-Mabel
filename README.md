@@ -48,7 +48,7 @@ Explore o canvas arrastando, rolando ou usando as setas do teclado. Clique em um
 
 ## Publicar um vídeo
 
-Adicione uma entrada à lista `video` de `site/visual/trabalhos.json`, com `title` e `src` para o endereço do vídeo. Use `poster` para a capa, `description` para a descrição e `country` para incluir o vídeo também no arquivo por país.
+Adicione uma entrada à lista `video` de `site/visual/trabalhos.json`, com `title` e `src` para o endereço do vídeo. Use `preview` para um MP4 leve e sem áudio que se repete no canvas. Informe `width` e `height` do vídeo original, `description` para a descrição e `country` para incluir o vídeo também no arquivo por país. Se necessário, indique o tipo e os codecs do original em `sourceType` e uma versão H.264 em `fallback`.
 
 ## Publicar uma criação de IA
 

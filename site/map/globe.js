@@ -5,6 +5,16 @@ import { countries, countryAddress, getCountry, loadPhotos } from './countries.j
 const canvas = document.querySelector('.world-globe');
 const context = canvas.getContext('2d');
 const status = document.querySelector('.globe-status');
+const dayColors = {
+  ocean: ['#ebf4fb', '#c9e3f3', '#9fc7e0'], rim: '#7897ad', border: '#8496a0',
+  land: '#f6f2e7', featured: '#a6cee6', hover: '#78aed1',
+  dot: '#215a7b', dotHover: '#172f41', outline: '#f7f4ed',
+};
+const nightColors = {
+  ocean: ['#244359', '#152b3b', '#0c1a25'], rim: '#68879b', border: '#76858c',
+  land: '#353c41', featured: '#80b9dc', hover: '#b9ddf3',
+  dot: '#b9ddf3', dotHover: '#f7f4ed', outline: '#121212',
+};
 const initialRotation = [-8, -34];
 const projection = geoOrthographic().clipAngle(90).precision(.45);
 const path = geoPath(projection, context);
@@ -48,15 +58,16 @@ function draw() {
   diameter = radius * 2;
   projection.rotate(rotation).scale(radius).translate([mid, mid]);
 
+  const colors = document.documentElement.hasAttribute('data-night') ? nightColors : dayColors;
   const ocean = context.createRadialGradient(mid - radius * .3, mid - radius * .4, 0, mid, mid, radius);
-  ocean.addColorStop(0, '#ebf4fb');
-  ocean.addColorStop(.75, '#c9e3f3');
-  ocean.addColorStop(1, '#9fc7e0');
-  renderPath({type: 'Sphere'}, ocean, '#7897ad');
-  renderPath(graticule, null, '#7897ad55', .55);
+  ocean.addColorStop(0, colors.ocean[0]);
+  ocean.addColorStop(.75, colors.ocean[1]);
+  ocean.addColorStop(1, colors.ocean[2]);
+  renderPath({type: 'Sphere'}, ocean, colors.rim);
+  renderPath(graticule, null, colors.rim + '55', .55);
   for (const {country, geometry} of shapes) {
-    const fill = country === hover ? '#78aed1' : countriesWithWork.has(country) ? '#a6cee6' : '#f6f2e7';
-    renderPath(geometry, fill, '#8496a0', .55);
+    const fill = country === hover ? colors.hover : countriesWithWork.has(country) ? colors.featured : colors.land;
+    renderPath(geometry, fill, colors.border, .55);
   }
 
   const center = rotation.map(angle => -angle);
@@ -65,9 +76,9 @@ function draw() {
   for (const {country, xy} of dots) {
     context.beginPath();
     context.arc(...xy, country === hover || countriesWithWork.has(country) ? 5 : 2.2, 0, 2 * Math.PI);
-    context.fillStyle = country === hover ? '#172f41' : '#215a7b';
+    context.fillStyle = country === hover ? colors.dotHover : colors.dot;
     context.fill();
-    context.strokeStyle = '#f7f4ed';
+    context.strokeStyle = colors.outline;
     context.lineWidth = 1;
     context.stroke();
   }
@@ -75,7 +86,7 @@ function draw() {
     showCountry(countryAt(mid, mid));
     context.beginPath();
     context.arc(mid, mid, 5, 0, 2 * Math.PI);
-    context.strokeStyle = '#215a7b';
+    context.strokeStyle = colors.dot;
     context.stroke();
   }
 }
@@ -120,6 +131,7 @@ function showCountry(country) {
 
 function startGlobe() {
   new ResizeObserver(requestDraw).observe(canvas);
+  new MutationObserver(requestDraw).observe(document.documentElement, { attributeFilter: ['data-night'] });
   requestDraw();
   status.textContent = '';
   canvas.addEventListener('focus', requestDraw);

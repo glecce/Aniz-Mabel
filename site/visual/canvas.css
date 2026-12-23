@@ -1,16 +1,3 @@
-:root:has(.infinite-gallery),
-.visual-canvas,
-.country-canvas {
-  --background: #121212;
-  --ink: #e2e0dc;
-  --muted: #aaa8a4;
-  --line: #2a2a2a;
-  --focus: #e2e0dc;
-  --accent: #303030;
-  color-scheme: dark;
-  color: var(--ink);
-  background: var(--background);
-}
 .visual-canvas {
   height: 100svh;
   min-height: 0;
@@ -83,7 +70,7 @@
 .sequence-text[open] { display: flex; flex-direction: column; }
 .sequence-text::backdrop { background: #000c; }
 .sequence-text header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.sequence-text .viewer-close { width: 44px; padding: 0; border-radius: 50%; font-size: 1.5rem; }
+:is(.sequence-text, .video-viewer) .viewer-close { width: 44px; padding: 0; border-radius: 50%; font-size: 1.5rem; }
 .sequence-text article {
   margin-top: 1.25rem;
   overflow: auto;
@@ -120,7 +107,7 @@
 }
 .wall-photo:focus-visible { outline-offset: -4px; z-index: 1; }
 .wall-photo[data-pointer-return]:focus-visible { outline: none; }
-.wall-photo img {
+.wall-photo img, .canvas-preview {
   display: block;
   width: 100%;
   height: var(--canvas-image-height);
@@ -146,24 +133,13 @@
 .canvas-caption-title { color: var(--ink); }
 .canvas-status { position: absolute; inset: 42% 1rem auto; text-align: center; pointer-events: none; }
 
-.canvas-video-placeholder {
-  display: block;
-  height: var(--canvas-image-height);
-  background: #151515;
+[data-video-gallery] .wall-photo:only-child {
+  --ratio: var(--video-ratio, 1.77778);
+  --canvas-image-height: min(46svh, 64vw / var(--ratio));
+  width: calc(var(--canvas-image-height) * var(--ratio));
 }
-[data-video-gallery] .wall-photo::after {
-  content: '';
-  position: absolute;
-  top: calc(var(--canvas-image-height) / 2);
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-block: .45rem solid transparent;
-  border-left: .72rem solid var(--ink);
-  filter: drop-shadow(0 1px 3px #000);
-  transform: translate(-45%, -50%);
-  pointer-events: none;
-}
+.video-viewer .viewer-frame:has(.viewer-nav[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.video-viewer .viewer-video { min-width: 0; }
 .viewer-description { margin: 0; }
 
 .music-page {

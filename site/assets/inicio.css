@@ -1,4 +1,4 @@
-@import url("./cores.css?v=20261210-15");
+@import url("./cores.css?v=20261223-5");
 
 :root { line-height: 1.45; }
 
@@ -16,12 +16,27 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   margin-top: auto;
   padding-block: clamp(1.25rem, 4vh, 3rem) max(1.25rem, 4vh, env(safe-area-inset-bottom));
 }
+.theme-toggle {
+  display: block;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .site-logo {
   display: block;
   width: clamp(3rem, 7vh, 4rem);
-  height: auto;
-  margin-inline: auto;
+  aspect-ratio: 1;
+  background-color: var(--ink);
+  -webkit-mask: url('/assets/logo.svg') center / contain no-repeat;
+  mask: url('/assets/logo.svg') center / contain no-repeat;
 }
+:root[data-night] .site-logo { background-color: #f7f4ed; }
 .front .site-top .map-link {
   grid-column: 1;
   justify-self: start;
