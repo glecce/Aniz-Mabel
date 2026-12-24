@@ -1,4 +1,4 @@
-@import url("../assets/cores.css?v=20261224-1");
+@import url("../assets/cores.css?v=20261224-6");
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font-size: 1.125rem; line-height: 1.35; }
@@ -36,7 +36,9 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
   min-height: 44px;
 }
 .viewer-close { padding: .35rem .75rem; }
-.viewer-close:hover, .viewer-nav:hover { color: var(--focus); border-color: var(--focus); }
+@media (hover: hover) {
+  :is(.viewer-close, .viewer-nav, .still-viewer-info summary):hover { border-color: var(--hover-ink); }
+}
 .viewer-content {
   display: grid;
   grid-template-rows: minmax(170px, 1fr) auto;

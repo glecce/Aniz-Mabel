@@ -6,8 +6,10 @@
   --ink: #171715;
   --muted: #514c45;
   --line: #c8c1b5;
-  --accent: #b9ddf3;
-  --focus: #215a7b;
+  --blue-light: #b9ddf3;
+  --blue-dark: #215a7b;
+  --focus: var(--blue-dark);
+  --hover-ink: var(--blue-dark);
   --text-font: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-top-height: clamp(50px, 8vh, 76px);
   font-family: var(--text-font);
@@ -25,7 +27,7 @@
   --muted: #aaa8a4;
   --line: #2a2a2a;
   --focus: #e2e0dc;
-  --accent: #303030;
+  --hover-ink: var(--blue-light);
   color-scheme: dark;
   color: var(--ink);
   background: var(--background);
@@ -74,6 +76,7 @@
   padding: 0;
   border: 0;
   background: transparent;
+  color: var(--ink);
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
@@ -83,11 +86,11 @@
   content: '';
   width: clamp(36px, 5vh, 48px);
   aspect-ratio: 1;
-  background-color: var(--ink);
+  background-color: currentColor;
   -webkit-mask: url('/assets/logo.svg') center / contain no-repeat;
   mask: url('/assets/logo.svg') center / contain no-repeat;
 }
-:root[data-night] .site-logo::before { background-color: #f7f4ed; }
+:root[data-night] .site-logo { color: #f7f4ed; }
 .site-logo:focus-visible { outline: 2px solid var(--focus); }
 
 .falling-source {
@@ -119,13 +122,9 @@ a {
   display: inline-block;
   color: inherit;
   text-decoration: none;
-  transition: color 160ms ease, background-color 160ms ease;
 }
 
-a:focus-visible {
-  color: var(--focus);
-  background-color: var(--accent);
-}
+a:focus-visible { color: var(--focus); }
 
 .map-link {
   display: grid;
@@ -135,7 +134,6 @@ a:focus-visible {
   border: 1px solid var(--line);
   border-radius: 50%;
 }
-:is(.map-link, .site-back):is(:hover, :focus-visible) { background-color: transparent; }
 .globe-symbol {
   position: relative;
   width: 24px;
@@ -159,17 +157,11 @@ a:focus-visible {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .site-logo, .theme-toggle { transition: opacity 160ms ease; }
+  a, button, summary { transition: color 160ms ease, border-color 160ms ease; }
 }
 
 @media (hover: hover) {
-  .site-logo:hover, .theme-toggle:hover { opacity: .68; }
-  a:hover {
-    color: var(--focus);
-    background-color: var(--accent);
+  a:hover, .site-top .site-logo:hover, button:enabled:not(.theme-toggle):hover, summary:hover {
+    color: var(--hover-ink);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  a { transition: none; }
 }

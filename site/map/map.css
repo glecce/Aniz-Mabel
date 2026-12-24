@@ -1,4 +1,4 @@
-@import url('../assets/cores.css?v=20261224-1');
+@import url('../assets/cores.css?v=20261224-6');
 
 body { margin: 0; }
 
@@ -65,8 +65,4 @@ body { margin: 0; }
   padding: .65rem;
   border-block: 1px solid var(--line);
   align-content: center;
-}
-.country-work:hover .canvas-caption-title {
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }

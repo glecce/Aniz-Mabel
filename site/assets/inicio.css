@@ -1,4 +1,4 @@
-@import url("./cores.css?v=20261224-1");
+@import url("./cores.css?v=20261224-6");
 
 :root { line-height: 1.45; }
 
@@ -17,20 +17,28 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   padding-block: clamp(1.25rem, 4vh, 3rem) max(1.25rem, 4vh, env(safe-area-inset-bottom));
 }
 .theme-toggle {
-  display: block;
-  min-height: 44px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   margin-inline: auto;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
-  font: 500 clamp(.85rem, 1.15vw, 1.1rem)/1.3 var(--text-font);
-  letter-spacing: -.025em;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .theme-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.switch-rocker { transform-origin: center; }
+:root[data-night] .switch-rocker { transform: scaleY(-1); }
+@media (hover: hover) {
+  .theme-toggle:hover .switch-rocker { stroke: var(--hover-ink); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .switch-rocker { transition: stroke 160ms ease; }
+}
 .front .site-top .map-link {
   grid-column: 1;
   justify-self: start;
@@ -52,7 +60,6 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   -webkit-mask: url('/assets/carrier-pigeon.svg') center / contain no-repeat;
   mask: url('/assets/carrier-pigeon.svg') center / contain no-repeat;
 }
-:is(.contact-link, .contact-content a):is(:hover, :focus-visible) { background-color: transparent; }
 .contact-page {
   display: grid;
   grid-template-rows: 1fr auto 1fr;
@@ -82,7 +89,6 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   padding: .3em .65em;
 }
 .areas .area-shop { margin-block-start: calc(max(44px, 1.8em) + var(--area-gap)); }
-.areas a:is(:hover, :focus-visible) { background-color: transparent; }
 
 .section-nav {
   display: flex;
@@ -92,7 +98,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   padding-bottom: .85rem;
   border-bottom: 1px solid var(--line);
 }
-.section-nav a[aria-current=page] { background-color: var(--accent); }
+.section-nav a[aria-current=page] { text-decoration: underline; text-underline-offset: .2em; }
 .section-content { padding-block: clamp(2.6rem, 9vw, 9rem); }
 .section-content h1 { margin: 0 0 .6rem; font: 600 clamp(3.5rem, 11vw, 10rem)/1 var(--text-font); }
 .section-content p { color: var(--muted); }

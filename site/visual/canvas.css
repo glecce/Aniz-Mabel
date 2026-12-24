@@ -25,7 +25,6 @@
   width: 44px;
   height: 44px;
 }
-:is(.sequences-link, .camera-icon, .youtube-link):is(:hover, :focus-visible) { background-color: transparent; }
 .visual-canvas:has([data-sequences]) .canvas-header {
   background: linear-gradient(180deg, var(--background),
     color-mix(in srgb, var(--background) 93%, transparent) 60%, transparent);
@@ -37,7 +36,7 @@
   content: '';
   display: block;
   aspect-ratio: 386 / 298;
-  background-color: var(--ink);
+  background-color: currentColor;
   -webkit-mask: var(--gallery-icon) center / contain no-repeat;
   mask: var(--gallery-icon) center / contain no-repeat;
 }
@@ -122,6 +121,12 @@
 }
 @media (hover: hover) {
   .wall-photo:hover img { filter: brightness(1.12); }
+  :is(.wall-photo, .music-artist-profile, .music-release):hover .canvas-caption-title,
+  .sequence-intro:hover .sequence-title { color: var(--hover-ink); }
+  .music-player .music-play:hover, .platform-close:hover { border-color: var(--hover-ink); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .canvas-caption-title, .sequence-title { transition: color 160ms ease; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wall-photo img { transition: none; }
@@ -177,7 +182,6 @@
   gap: .6rem;
   font-size: .95rem;
 }
-.music-artist-profile:is(:hover, :focus-visible) { background-color: transparent; }
 .music-artist-profile:focus-visible { outline: none; }
 .music-artist-profile img {
   display: block;
@@ -251,8 +255,8 @@
   .music-collection { position: relative; margin-inline: auto; }
 }
 
-.music-release[data-preview-playing],
-.music-release[data-preview-playing] + .music-preview-toggle { background: var(--accent); }
+.music-release[data-preview-playing] .canvas-caption-title,
+.music-release[data-preview-playing] + .music-preview-toggle { color: var(--hover-ink); }
 .music-player {
   display: grid;
   grid-template-columns: repeat(3, 44px);
@@ -290,7 +294,7 @@
   backdrop-filter: blur(18px);
 }
 .music-play::before { transform: scale(.85); }
-.music-player button:is(:hover, :focus-visible) { color: var(--ink); }
+.music-player button:focus-visible { color: var(--ink); }
 .music-player button:active { transform: scale(.93); }
 
 .music-platforms {
