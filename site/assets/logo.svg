@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="787 1265 488 488" color="#171715" fill="currentColor" stroke-linejoin="round">
   <style>
     @media (prefers-color-scheme: dark) { svg { color: #f7f4ed; } }
-    @media (max-width: 40px) { path { stroke: currentColor; stroke-width: 10; } }
+    /* Only thicken small favicons. The header starts at 36px. */
+    @media (max-width: 32px) { path { stroke: currentColor; stroke-width: 10; } }
   </style>
   <path fill-rule="evenodd" d="
     M1031 1279 Q1035 1274 1038 1282 C1042 1292 1040 1301 1046 1313
