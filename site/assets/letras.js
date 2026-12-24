@@ -1,8 +1,4 @@
-const handle = document.querySelector('.site-top .site-handle');
-const trigger = document.createElement('button');
-trigger.type = 'button';
-trigger.textContent = handle.textContent;
-handle.replaceChildren(trigger);
+const trigger = document.querySelector('.site-top button.site-logo');
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let clicks = 0;
