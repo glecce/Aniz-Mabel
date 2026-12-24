@@ -99,7 +99,6 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.infinite-gallery[data-photo-gallery] { top: var(--site-top-height); }
 .infinite-gallery * { touch-action: none; }
 .infinite-gallery :is(a[href], button:enabled) { cursor: pointer; }
 .infinite-gallery .wall-photo {
