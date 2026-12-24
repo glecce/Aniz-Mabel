@@ -16,29 +16,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   margin-top: auto;
   padding-block: clamp(1.25rem, 4vh, 3rem) max(1.25rem, 4vh, env(safe-area-inset-bottom));
 }
-.theme-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.theme-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.switch-rocker { transform-origin: center; }
-:root[data-night] .switch-rocker { transform: scaleY(-1); }
-@media (hover: hover) {
-  .theme-toggle:hover .switch-rocker { stroke: var(--hover-ink); }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .switch-rocker { transition: stroke 160ms ease; }
-}
+.front .theme-toggle { margin-inline: auto; }
 .front .site-top .map-link {
   grid-column: 1;
   justify-self: start;

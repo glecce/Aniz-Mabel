@@ -1,3 +1,4 @@
+.visual-canvas, .country-canvas { background: var(--background); }
 .visual-canvas {
   height: 100svh;
   min-height: 0;
@@ -12,7 +13,7 @@
     color-mix(in srgb, var(--background) 52%, transparent) 65%, transparent);
   pointer-events: none;
 }
-.canvas-header a { pointer-events: auto; }
+.canvas-header :is(a, .theme-toggle) { pointer-events: auto; }
 .photo-links, .video-links {
   grid-column: 3;
   grid-row: 1;
@@ -71,7 +72,9 @@
   background: var(--background);
 }
 .sequence-text[open] { display: flex; flex-direction: column; }
-.sequence-text::backdrop { background: #000c; }
+:is(.sequence-text, .music-platforms)::backdrop {
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
 .sequence-text header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 :is(.sequence-text, .video-viewer) .viewer-close { width: 44px; padding: 0; border-radius: 50%; font-size: 1.5rem; }
 .sequence-text article {
@@ -301,11 +304,10 @@
   width: min(24rem, calc(100vw - 2rem));
   padding: 1.15rem;
   border: 1px solid var(--line);
-  background: #101010;
+  background: var(--background);
   color: var(--ink);
   font-size: .9rem;
 }
-.music-platforms::backdrop { background: #000a; }
 .music-platforms header {
   display: flex;
   align-items: center;

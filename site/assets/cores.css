@@ -18,10 +18,7 @@
   background: var(--background);
 }
 
-:root[data-night],
-:root:has(.infinite-gallery),
-.visual-canvas,
-.country-canvas {
+:root[data-night] {
   --background: #121212;
   --ink: #e2e0dc;
   --muted: #aaa8a4;
@@ -29,8 +26,6 @@
   --focus: #e2e0dc;
   --hover-ink: var(--blue-light);
   color-scheme: dark;
-  color: var(--ink);
-  background: var(--background);
 }
 
 .site-top {
@@ -64,9 +59,44 @@
   justify-self: end;
   border-color: transparent;
 }
+/* Scale only the artwork so the controls keep their position and hit area. */
+.site-top :is(.back-icon, .globe-symbol, .pigeon-icon, svg),
+.site-top :is(.site-logo, .sequences-link, .camera-icon)::before,
+.front footer .theme-toggle svg {
+  transform: scale(1.1);
+}
 .site-top .back-icon { width: 16px; height: 16px; }
 .site-top .globe-symbol { width: 20px; height: 20px; }
 .site-top .globe-symbol::before { inset-inline: 4px; }
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.site-top .theme-toggle {
+  grid-area: 1 / 1;
+  justify-self: start;
+  margin-inline-start: 44px;
+}
+.site-top .theme-toggle svg { width: 28px; height: auto; stroke-width: 1.75; }
+.theme-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.switch-rocker { transform-origin: center; }
+:root[data-night] .switch-rocker { transform: scaleY(-1); }
+@media (hover: hover) {
+  .theme-toggle:hover .switch-rocker { stroke: var(--hover-ink); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .switch-rocker { transition: stroke 160ms ease; }
+}
 
 .site-top .site-logo {
   display: grid;
