@@ -2,6 +2,28 @@ import { geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath } fr
 import { loadArchive } from './archive.js?v=20261120-11';
 import { countries, countryAddress, getCountry, loadPhotos } from './countries.js?v=20261120-11';
 
+// Only return to known sections of the portfolio.
+const sections = new Map([
+  ['photos', ['/photos/', 'Photos']],
+  ['sequences', ['/photos/sequences/', 'Sequences']],
+  ['videos', ['/videos/', 'Videos']],
+  ['music', ['/music/', 'Music']],
+]);
+const from = new URLSearchParams(location.search).get('from');
+const section = sections.get(from);
+if (section) {
+  const [href, label] = section;
+  const back = document.querySelector('.site-back');
+  back.href = href;
+  back.setAttribute('aria-label', 'Back to ' + label);
+}
+
+function openCountry(country) {
+  const url = new URL(countryAddress(country), location.origin);
+  if (section) url.searchParams.set('from', from);
+  location.assign(url);
+}
+
 const canvas = document.querySelector('.world-globe');
 const context = canvas.getContext('2d');
 const status = document.querySelector('.globe-status');
@@ -149,7 +171,7 @@ function startGlobe() {
     } else if (event.key === 'Enter') {
       const center = canvas.clientWidth / 2;
       const country = countryAt(center, center);
-      if (country) location.assign(countryAddress(country));
+      if (country) openCountry(country);
     }
   });
   canvas.parentElement.addEventListener('wheel', event => {
@@ -190,7 +212,7 @@ function startGlobe() {
     canvas.removeAttribute('data-dragging');
     if (!clicked) return;
     const country = countryAt(event.offsetX, event.offsetY);
-    if (country) location.assign(countryAddress(country));
+    if (country) openCountry(country);
   });
   canvas.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== gesture?.id) return;

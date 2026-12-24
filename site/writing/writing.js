@@ -11,6 +11,7 @@ const dates = new Intl.DateTimeFormat('en-GB', {
 });
 let posts = [];
 let previousLink;
+let restoreFocus = false;
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -117,6 +118,13 @@ function renderLibrary() {
   }));
 }
 
+// Restore the focus ring only for keyboard or assistive activation.
+document.addEventListener('click', event => {
+  if (event.target.closest('.shelf a, .site-back, .return-link')) {
+    restoreFocus = event.detail === 0;
+  }
+});
+
 function showPage() {
   const post = posts.find(p => p.body && '#' + p.slug === location.hash);
   library.hidden = Boolean(post);
@@ -126,7 +134,7 @@ function showPage() {
   document.title = post ? post.title + ' — Aniz Mabel' : libraryTitle;
   if (!post) {
     reader.querySelector('.prose').replaceChildren();
-    previousLink?.focus({ preventScroll: true });
+    if (restoreFocus) previousLink?.focus({ preventScroll: true });
     previousLink?.scrollIntoView({ block: 'nearest' });
     previousLink = null;
     return;

@@ -4,6 +4,10 @@ import { loadArchive } from './archive.js?v=20261210-11';
 import { countryLabel, getCountry, getTheme, loadPhotos, themes } from './countries.js?v=20261210-11';
 
 const params = new URLSearchParams(location.search);
+const back = document.querySelector('.site-back');
+const from = params.get('from');
+if (from) back.search = new URLSearchParams({ from });
+
 const country = getCountry(params.get('country'));
 const theme = getTheme(params.get('theme'));
 const title = document.querySelector('.country-title');
@@ -62,5 +66,5 @@ if (country) {
   document.title = country.name + ' — Aniz Mabel';
   await renderPortfolio();
 } else {
-  location.replace('/map/');
+  location.replace(back.href);
 }
