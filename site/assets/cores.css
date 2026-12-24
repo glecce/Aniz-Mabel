@@ -88,6 +88,9 @@
   margin-inline-start: 44px;
 }
 .site-top .theme-toggle svg { width: 28px; height: auto; stroke-width: 1.75; }
+@media (pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  .site-top .theme-toggle { display: none; }
+}
 .theme-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .switch-rocker { transform-origin: center; }
 :root[data-night] .switch-rocker { transform: scaleY(-1); }
