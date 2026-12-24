@@ -90,15 +90,6 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 }
 .areas .area-shop { margin-block-start: calc(max(44px, 1.8em) + var(--area-gap)); }
 
-.section-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .55rem 1rem;
-  padding-bottom: .85rem;
-  border-bottom: 1px solid var(--line);
-}
-.section-nav a[aria-current=page] { text-decoration: underline; text-underline-offset: .2em; }
 .section-content { padding-block: clamp(2.6rem, 9vw, 9rem); }
 .section-content h1 { margin: 0 0 .6rem; font: 600 clamp(3.5rem, 11vw, 10rem)/1 var(--text-font); }
 .section-content p { color: var(--muted); }

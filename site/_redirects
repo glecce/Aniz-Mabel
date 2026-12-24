@@ -10,10 +10,8 @@
 /alternativa/editorial.js /visual/galeria.js 301
 /alternativa/* /visual/:splat 301
 /assets/fotos/alternativa/* /assets/fotos/:splat 301
-/writing https://meucpfporextenso.substack.com/ 302
-/writing/ https://meucpfporextenso.substack.com/ 302
-/texto https://meucpfporextenso.substack.com/ 302
-/texto/ https://meucpfporextenso.substack.com/ 302
+/texto /writing/ 301
+/texto/ /writing/ 301
 /musica /music/ 301
 /musica/ /music/ 301
 /visual/video /videos/ 301
@@ -28,8 +26,8 @@
 /visual/pinturas-desenhos/ /photos/ 301
 /visual/paint /photos/ 301
 /visual/paint/ /photos/ 301
-/visual/jobs /photos/ 301
-/visual/jobs/ /photos/ 301
+/visual/jobs /jobs/ 301
+/visual/jobs/ /jobs/ 301
 /visual/map /map/ 301
 /visual/map/ /map/ 301
 /visual/mapa /map/ 301

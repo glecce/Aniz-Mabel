@@ -26,3 +26,11 @@
   Cache-Control: private, no-cache
 /map/legacy-country.js
   Cache-Control: private, no-cache
+/writing/writing.css
+  Cache-Control: private, no-cache
+/writing/writing.js
+  Cache-Control: private, no-cache
+/writing/feed.xml
+  Content-Security-Policy: default-src 'none'; sandbox
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=900

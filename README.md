@@ -1,6 +1,6 @@
 # Aniz Mabel
 
-O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://meucpfporextenso.substack.com/), [Music](https://anizmabel.com/music/) e [AI Creations](https://anizmabel.com/ai/), além da [loja](https://anizmabel.com/shop/).
+O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reúne [Photos](https://anizmabel.com/photos/), [Videos](https://anizmabel.com/videos/), [Writing](https://anizmabel.com/writing/), [Music](https://anizmabel.com/music/) e [AI Creations](https://anizmabel.com/ai/), além da [loja](https://anizmabel.com/shop/) e de [Jobs](https://anizmabel.com/jobs/).
 
 ## Onde editar
 
@@ -8,9 +8,10 @@ O endereço principal é [anizmabel.com](https://anizmabel.com/). A entrada reú
 |---|---|
 | `site/index.html` e `site/assets/inicio.css` | Página inicial e estilo de Texto e Música |
 | `site/assets/cores.css` | Cores compartilhadas por todo o site |
-| `site/writing/index.html` | Link de Writing para o Substack na prévia local |
+| `site/writing/` | Biblioteca de textos e página de leitura |
 | `site/music/index.html` | Projetos musicais |
 | `site/shop/index.html` | Página da loja |
+| `site/jobs/index.html` | Página de trabalhos |
 | `site/photos/index.html` | Canvas de Photos e visualizador de fotos |
 | `site/visual/canvas.css` e `site/visual/canvas.js` | Aparência e movimentação do canvas |
 | `site/visual/galeria.js` | Carregamento das fotos, dados técnicos e navegação entre imagens |
@@ -29,6 +30,12 @@ python3 -m http.server 8787 --bind 127.0.0.1 --directory site
 ```
 
 Nesse caso, abra a [prévia na porta 8787](http://127.0.0.1:8787/).
+
+## Publicar um texto
+
+Publique no [Substack](https://meucpfporextenso.substack.com/). No Cloudflare Pages, `functions/writing/feed.xml.js` consulta o RSS público com 15 minutos de cache. A biblioteca exibe os textos disponíveis no feed. Para escolher a miniatura, defina a colagem como capa da publicação no Substack. As miniaturas mostram a imagem inteira com cantos arredondados e preservam as proporções originais. O link para o arquivo do Substack dá acesso às publicações anteriores.
+
+A prévia local usa a cópia de `site/writing/feed.xml`, que também serve de reserva se o Substack estiver indisponível. Essa cópia é estática e pode ser atualizada com o [RSS da publicação](https://meucpfporextenso.substack.com/feed).
 
 ## Publicar uma foto
 
