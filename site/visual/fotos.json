@@ -1,5 +1,27 @@
 [
   {
+    "id": "my-favorite-wierdo",
+    "title": "my favorite wierdo",
+    "alt": "Large animal skeletons hang above illuminated display cases reflected in the dark wooden floor of a museum in Coimbra.",
+    "src": "/assets/fotos/my-favorite-wierdo.webp",
+    "full": "https://media.anizmabel.com/fotos/my%20favorite%20wierdo.jpg",
+    "width": 1600,
+    "height": 1065,
+    "camera": "Sony α7 IV",
+    "cameraModel": "ILCE-7M4",
+    "lens": "FE 28-70mm F3.5-5.6 OSS",
+    "focalLength": "28 mm",
+    "iso": "16000",
+    "shutter": "1/100 s",
+    "aperture": "f/5.6",
+    "exposureCompensation": "0 EV",
+    "originalFile": "JPEG · 5564 × 3705 · 20 MP · 19.3 MB",
+    "country": "Portugal",
+    "city": "Coimbra",
+    "date": "2026-09-24",
+    "time": "12:13:38"
+  },
+  {
     "id": "o-fofuxo-controla-o-tempo",
     "title": "o fofuxo controla o tempo",
     "alt": "A dark red clownfish with a pale stripe swims among the orange tentacles of a sea anemone, with other fish behind it.",
